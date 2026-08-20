@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mijn Studie Portaal</title>
+  <meta name="description" content="Persoonlijk studieportaal: samenvattingen lezen, doorzoeken, oefenexamens maken en een AI-tutor raadplegen." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -27,7 +29,34 @@
       --amber: #d97706;
       --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
     }
-    
+
+    body.dark {
+      --bg: #0b1220;
+      --card: #131b2e;
+      --ink: #e2e8f0;
+      --muted: #94a3b8;
+      --line: #263248;
+      --soft: #182236;
+      --indigo: #818cf8;
+      --indigo-light: #1e2547;
+      --indigo-dark: #a5b4fc;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+    }
+    body.dark .logo-mark { background: var(--indigo); color: #0b1220; }
+    body.dark button.primary { color: #0b1220; }
+    body.dark .reader code { background: #1e2537; color: #f9a8b4; }
+    body.dark .reader pre { background: #0b1220; }
+    body.dark mark { background: #854d0e; color: #fef3c7; }
+    body.dark .quiz-options button.correct { background: #052e21; color: #6ee7b7; }
+    body.dark .quiz-options button.wrong { background: #3f0d17; color: #fca5a5; }
+    body.dark .feedback-box.correct { background: #052e21; color: #6ee7b7; border-color: #065f46; }
+    body.dark .feedback-box.wrong { background: #3f0d17; color: #fca5a5; border-color: #9f1239; }
+    body.dark .feedback-box.info { background: #0b1f3a; color: #93c5fd; border-color: #1e40af; }
+    body.dark .msg.user p { color: #0b1220; }
+    body.dark .reader strong { color: #f1f5f9; }
+    body.dark .blank-input.correct { color: #6ee7b7; }
+    body.dark .blank-input.wrong { color: #fca5a5; }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
@@ -37,6 +66,7 @@
       color: var(--ink);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       line-height: 1.5;
+      transition: background .2s, color .2s;
     }
 
     button, input, textarea, select { font: inherit; }
@@ -44,7 +74,7 @@
       border: 0;
       border-radius: 12px;
       padding: 10px 16px;
-      background: #fff;
+      background: var(--card);
       color: #334155;
       cursor: pointer;
       font-weight: 600;
@@ -59,7 +89,7 @@
     button:active:not(:disabled) { transform: scale(0.98); }
     button.primary { background: var(--indigo); color: #fff; border-color: var(--indigo); }
     button.primary:hover:not(:disabled) { background: var(--indigo-dark); border-color: var(--indigo-dark); color: #fff; }
-    button.danger { background: #fff; color: var(--rose); border-color: #fecaca; }
+    button.danger { background: var(--card); color: var(--rose); border-color: #fecaca; }
     button.danger:hover:not(:disabled) { background: #fff1f2; border-color: var(--rose); }
     button.tab { border-radius: 0; background: transparent; color: var(--muted); border: 0; border-bottom: 2px solid transparent; font-weight: 500; }
     button.tab.active { color: var(--indigo); border-bottom-color: var(--indigo); font-weight: 700; }
@@ -68,7 +98,7 @@
       width: 100%;
       border: 1px solid var(--line);
       border-radius: 12px;
-      background: #fff;
+      background: var(--card);
       color: var(--ink);
       padding: 12px 14px;
       outline: none;
@@ -83,7 +113,7 @@
 
     .app { display: grid; grid-template-columns: 300px 1fr; height: 100vh; }
     .sidebar {
-      background: #fff;
+      background: var(--card);
       border-right: 1px solid var(--line);
       display: flex;
       flex-direction: column;
@@ -142,7 +172,7 @@
       border-radius: 8px;
       display: grid;
       place-items: center;
-      background: #fff;
+      background: var(--card);
       color: var(--indigo);
       border: 1px solid var(--line);
       font-weight: 700;
@@ -150,6 +180,28 @@
     }
     .course-title { font-weight: 600; font-size: 0.95rem; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .course-meta { font-size: 0.75rem; color: var(--muted); }
+    .group-chip {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--indigo);
+      background: var(--indigo-light);
+      border-radius: 99px;
+      padding: 1px 8px;
+      margin-top: 2px;
+    }
+    .group-header {
+      list-style: none;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      padding: 14px 10px 6px;
+    }
+    .group-header:first-child { padding-top: 6px; }
+    .sort-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .sort-row select { font-size: 0.82rem; padding: 8px 10px; }
 
     .main { display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: var(--bg); position: relative; }
     .topbar {
@@ -158,7 +210,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 0 24px;
-      background: #fff;
+      background: var(--card);
       border-bottom: 1px solid var(--line);
       z-index: 10;
     }
@@ -180,7 +232,7 @@
 
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
     .card {
-      background: #fff;
+      background: var(--card);
       border: 1px solid var(--line);
       border-radius: 20px;
       padding: 24px;
@@ -191,7 +243,7 @@
     .course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
     .summary-card {
       text-align: left;
-      background: #fff;
+      background: var(--card);
       border: 1px solid var(--line);
       border-radius: 16px;
       padding: 20px;
@@ -201,7 +253,7 @@
     .summary-card:hover { border-color: var(--indigo); box-shadow: var(--shadow); }
 
     .content-card {
-      background: #fff;
+      background: var(--card);
       border: 1px solid var(--line);
       border-radius: 20px;
       padding: 32px;
@@ -281,7 +333,7 @@
       border: 1px solid var(--line);
       border-radius: 16px;
       padding: 24px;
-      background: #fff;
+      background: var(--card);
       margin-bottom: 20px;
       box-shadow: 0 2px 4px rgba(0,0,0,0.02);
     }
@@ -290,7 +342,7 @@
     .quiz-options button {
       justify-content: flex-start;
       text-align: left;
-      background: #fff;
+      background: var(--card);
       border: 2px solid var(--line);
       padding: 14px;
       font-weight: 500;
@@ -310,6 +362,79 @@
     .feedback-box.correct { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
     .feedback-box.wrong { background: #fff1f2; border-color: #fecaca; color: #9f1239; }
     .feedback-box.info { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+
+    /* Exam pool (vaste vragenbank oefenexamen) */
+    .exam-config {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      background: var(--soft);
+      padding: 20px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      border: 1px solid var(--line);
+      align-items: end;
+    }
+    .exam-config > div { display: flex; flex-direction: column; gap: 6px; }
+    .exam-config label { font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+    .exam-config .hint { font-size: 0.72rem; color: var(--muted); font-weight: 500; }
+    .exam-config .exam-actions { grid-column: 1 / -1; display: flex; gap: 10px; flex-wrap: wrap; }
+    .exam-scoreboard {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .exam-scoreboard .score-num { font-size: 1.4rem; font-weight: 800; color: var(--indigo); }
+    .chapter-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--indigo);
+      background: var(--indigo-light);
+      border-radius: 100px;
+      padding: 2px 10px;
+      margin-right: 8px;
+    }
+    .points-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 100px;
+      padding: 2px 10px;
+    }
+    .blank-input {
+      border: 0;
+      border-bottom: 2px solid var(--indigo);
+      background: transparent;
+      outline: none;
+      min-width: 140px;
+      text-align: center;
+      padding: 4px 8px;
+      font-weight: 700;
+      font-size: 1rem;
+      border-radius: 0;
+    }
+    .blank-input.correct { border-color: var(--emerald); color: #065f46; }
+    .blank-input.wrong { border-color: var(--rose); color: #9f1239; }
+    .essay-grade-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .essay-grade-row button { padding: 8px 14px; font-size: 0.85rem; }
+    @media (max-width: 640px) {
+      .exam-config { grid-template-columns: 1fr 1fr; }
+    }
 
     /* Mobile adjustments */
     @media (max-width: 1024px) {
@@ -431,7 +556,7 @@
       max-width: 82%;
       padding: 12px 16px;
       border-radius: 18px 18px 18px 4px;
-      background: #fff;
+      background: var(--card);
       border: 1px solid var(--line);
       font-size: 0.95rem;
       line-height: 1.6;
@@ -536,6 +661,36 @@
       .tabs button.tab { padding: 10px 14px; font-size: 0.9rem; }
     }
 
+    /* Theme toggle */
+    .theme-toggle {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 12px;
+      flex-shrink: 0;
+      font-size: 1.1rem;
+    }
+
+    /* Info / help button next to selects */
+    .field-row { display: flex; gap: 8px; align-items: center; }
+    .field-row select { flex: 1; }
+    .info-btn { flex-shrink: 0; width: 44px; padding: 0; font-size: 1.05rem; }
+    #formatHelpDialog { max-width: 640px; }
+    #formatHelpBody { font-size: 0.85rem; line-height: 1.6; color: var(--muted); }
+    #formatHelpPrompt { min-height: 260px; font-size: 0.85rem; }
+    .word-count { text-align: right; font-size: 0.75rem; }
+
+    /* Print: only the reader content matters */
+    @media print {
+      .sidebar, .topbar, .tabs, .quiz-config, .exam-config, .exam-scoreboard,
+      .course-actions, .search-row, .overlay { display: none !important; }
+      .app { display: block; height: auto; }
+      .main { overflow: visible; }
+      .scroll { overflow: visible; height: auto; padding: 0; }
+      .content-card { box-shadow: none; border: none; padding: 0; }
+      body { overflow: visible; }
+    }
+
   </style>
 </head>
 <body>
@@ -543,12 +698,15 @@
   <div class="app">
     <aside class="sidebar" id="sidebar">
       <div class="side-head">
-        <div class="logo">
-          <div class="logo-mark">S</div>
-          <div>
-            <h1>Studie Portaal</h1>
-            <p class="muted">Via GitHub Gist</p>
+        <div class="logo" style="justify-content: space-between; width: 100%;">
+          <div style="display:flex; gap:12px; align-items:center;">
+            <div class="logo-mark">S</div>
+            <div>
+              <h1>Studie Portaal</h1>
+              <p class="muted">Via GitHub Gist</p>
+            </div>
           </div>
+          <button id="themeToggleBtn" class="theme-toggle" type="button" aria-label="Donker/licht thema wisselen" title="Donker/licht thema wisselen">🌙</button>
         </div>
       </div>
 
@@ -561,6 +719,17 @@
           </div>
         </div>
         <input id="gistSearch" type="search" placeholder="Zoek samenvatting..." />
+        <div class="sort-row">
+          <select id="sortSelect" aria-label="Sorteren op">
+            <option value="recent">Meest recent</option>
+            <option value="title">Titel (A-Z)</option>
+            <option value="group">Groep</option>
+          </select>
+          <select id="groupModeSelect" aria-label="Groeperen op">
+            <option value="none">Niet groeperen</option>
+            <option value="group">Groepeer per label</option>
+          </select>
+        </div>
         <div class="tool-row">
           <button id="newBtn" class="primary" type="button">Nieuwe SV</button>
           <button id="reloadBtn" type="button">Herladen</button>
@@ -621,6 +790,7 @@
             <h2 style="font-size:1.35rem;margin-bottom:4px;">Recente samenvattingen</h2>
             <p class="muted">Open direct vanuit het dashboard.</p>
             <div id="dashboardCoursesGrid" class="course-grid"></div>
+            <p id="dashboardMoreHint" class="muted hidden" style="margin-top:12px;"></p>
           </div>
         </section>
 
@@ -632,7 +802,9 @@
             <div class="course-actions">
               <button id="backDashboardBtn" type="button">Dashboard</button>
               <button id="editBtn" type="button">Bewerken</button>
+              <button id="printBtn" type="button">Afdrukken / PDF</button>
               <button id="readerNewBtn" class="primary" type="button">Nieuwe SV</button>
+              <button id="deleteBtn" class="danger" type="button" style="margin-left:auto;">Verwijderen</button>
             </div>
           </div>
 
@@ -653,7 +825,41 @@
           </div>
 
           <div id="quizTab" class="content-card hidden">
-            <div class="quiz-config">
+            <div id="examPoolSection" class="hidden">
+              <div class="exam-config">
+                <div>
+                  <label for="examEssayCount">Essayvragen</label>
+                  <input id="examEssayCount" type="number" min="0" value="2" />
+                  <span id="examEssayMax" class="hint">van 0 beschikbaar</span>
+                </div>
+                <div>
+                  <label for="examHardCount">Moeilijke vragen</label>
+                  <input id="examHardCount" type="number" min="0" value="4" />
+                  <span id="examHardMax" class="hint">van 0 beschikbaar</span>
+                </div>
+                <div>
+                  <label for="examStandardCount">Standaardvragen</label>
+                  <input id="examStandardCount" type="number" min="0" value="10" />
+                  <span id="examStandardMax" class="hint">van 0 beschikbaar</span>
+                </div>
+                <div>
+                  <label for="examChapterFilter">Hoofdstuk</label>
+                  <select id="examChapterFilter">
+                    <option value="">Alle hoofdstukken</option>
+                  </select>
+                  <span class="hint">optioneel filter</span>
+                </div>
+                <div class="exam-actions">
+                  <button id="startExamPoolBtn" class="primary" type="button">Start oefenexamen</button>
+                  <button id="resetExamPoolBtn" type="button">Reset</button>
+                </div>
+              </div>
+              <div id="examScoreboard" class="exam-scoreboard hidden">
+                <div><span class="score-num" id="examScoreNum">0 / 0</span> <span class="muted">punten</span></div>
+                <div class="muted" id="examScoreDetail">0 van 0 vragen beantwoord</div>
+              </div>
+            </div>
+            <div id="geminiQuizSection" class="quiz-config">
               <div>
                 <label for="quizCount">Aantal vragen</label>
                 <select id="quizCount">
@@ -672,7 +878,7 @@
                   <option value="mixed">Gemengd</option>
                 </select>
               </div>
-              <button id="generateQuizBtn" class="primary" type="button">Start Quiz</button>
+              <button id="generateQuizBtn" class="primary" type="button">Start Quiz (AI)</button>
               <button id="clearQuizBtn" type="button">Reset</button>
             </div>
             <div id="quizOutput" class="quiz-list">
@@ -701,16 +907,23 @@
           <div class="editor-grid">
             <div class="content-card form-grid">
               <input id="summaryTitle" type="text" placeholder="Titel van samenvatting" />
-              <select id="formatSelect" aria-label="Bestandstype">
-                <option value="markdown">Markdown</option>
-                <option value="text">Gewone tekst</option>
-                <option value="json">JSON</option>
-                <option value="javascript">JavaScript object</option>
-              </select>
+              <input id="summaryGroup" type="text" placeholder="Groep (optioneel, bv. Semester 2, Jaar 1, Vak X)" list="groupSuggestions" />
+              <datalist id="groupSuggestions"></datalist>
+              <div class="field-row">
+                <select id="formatSelect" aria-label="Bestandstype">
+                  <option value="markdown">Markdown</option>
+                  <option value="text">Gewone tekst</option>
+                  <option value="json">JSON</option>
+                  <option value="javascript">JavaScript object</option>
+                </select>
+                <button id="formatHelpBtn" class="info-btn" type="button" title="AI-prompt voor dit formaat" aria-label="AI-prompt voor dit formaat">ℹ️</button>
+              </div>
               <textarea id="summaryContent" spellcheck="false" placeholder="Plak of schrijf hier je samenvatting, JSON of JavaScript object..."></textarea>
+              <p id="editorWordCount" class="muted word-count">0 woorden</p>
               <div class="course-actions">
                 <button id="saveBtn" class="primary" type="button">Opslaan</button>
                 <button id="formatBtn" type="button">Valideer / formatteer</button>
+                <button id="copyContentBtn" type="button">Kopieer inhoud</button>
                 <button id="cancelEditBtn" type="button">Annuleren</button>
               </div>
             </div>
@@ -758,10 +971,25 @@
     </form>
   </dialog>
 
+  <dialog id="formatHelpDialog">
+    <form method="dialog" class="dialog-body">
+      <h2>AI-prompt voor dit formaat</h2>
+      <p id="formatHelpBody" class="muted"></p>
+      <textarea id="formatHelpPrompt" readonly spellcheck="false"></textarea>
+      <div class="course-actions" style="justify-content:flex-end;">
+        <button id="copyFormatHelpBtn" class="primary" type="button">Kopieer prompt</button>
+        <button type="submit">Sluiten</button>
+      </div>
+    </form>
+  </dialog>
+
   <script>
     const APP_MARKER = '[Samenvattingen]';
     const TOKEN_STORAGE_KEY = 'samenvattingen_github_pat';
     const GEMINI_STORAGE_KEY = 'samenvattingen_gemini_key';
+    const THEME_STORAGE_KEY = 'samenvattingen_theme';
+    const SORT_STORAGE_KEY = 'samenvattingen_sort';
+    const GROUP_MODE_STORAGE_KEY = 'samenvattingen_group_mode';
     const MAX_GIST_PAGES = 10;
     const GEMINI_MODEL = 'gemini-2.5-flash';
     const FORMAT_CONFIG = {
@@ -772,6 +1000,78 @@
     };
     const SUMMARY_FILENAMES = Object.values(FORMAT_CONFIG).map(format => format.filename);
 
+    const FORMAT_HELP = {
+      markdown: {
+        body: 'Gewone Markdown-tekst. Wordt automatisch omgezet naar nette opmaak (koppen, lijsten, vetgedrukt, code, tabellen). Plak het antwoord van de AI hier gewoon 1-op-1.',
+        prompt: topic => `Je bent een expert-docent die een student helpt studeren. Schrijf een uitgebreide, goed gestructureerde samenvatting in het Nederlands over: "${topic}".
+
+Regels:
+- Gebruik Markdown-opmaak: # voor de titel, ## voor secties, ### voor subsecties.
+- Gebruik bullet lists (- ...) voor opsommingen en genummerde lijsten waar volgorde telt.
+- Zet kernbegrippen **vet**.
+- Gebruik \`code\` voor technische termen/functienamen, en \`\`\`code blocks\`\`\` voor langere codevoorbeelden.
+- Voeg waar nuttig een tabel toe (bv. om technieken of begrippen te vergelijken).
+- Sluit af met een korte tabel "Belangrijke termen" (term + definitie).
+- Schrijf voor iemand die dit moet kennen voor een examen: correct, bondig, geen overbodige inleidingen.
+
+Output: enkel de Markdown-tekst zelf, geen uitleg errond, geen \`\`\`markdown code fence rond het geheel.`
+      },
+      text: {
+        body: 'Platte tekst zonder opmaak. De AI mag geen markdown-tekens (#, **, -, etc.) gebruiken, gewoon lopende tekst met witregels tussen alinea\'s.',
+        prompt: topic => `Je bent een expert-docent. Schrijf een duidelijke, goed gestructureerde samenvatting in het Nederlands over: "${topic}".
+
+Regels:
+- Gebruik GEEN markdown-opmaak (geen #, geen **, geen -, geen \`\`\`).
+- Schrijf in gewone, vloeiende alinea's met duidelijke witregels ertussen als scheiding tussen onderwerpen.
+- Structureer logisch: begin breed, ga daarna dieper in op details en voorbeelden.
+- Schrijf voor iemand die dit moet kennen voor een examen: correct, bondig, geen overbodige inleidingen.
+
+Output: enkel de platte tekst zelf, niets anders.`
+      },
+      json: {
+        body: 'Een geldig JSON-object met de velden title, category en summary. Het summary-veld mag markdown of platte tekst bevatten (wordt automatisch weergegeven).',
+        prompt: topic => `Genereer een geldig JSON-object (en NIETS anders — geen uitleg, geen \`\`\`json code fence) met exact deze structuur:
+
+{
+  "title": "Titel van de samenvatting",
+  "category": "Vak of categorie",
+  "summary": "De volledige samenvatting als tekst (markdown-opmaak zoals #, ##, **vet**, - lijsten mag gebruikt worden binnen deze string)."
+}
+
+Onderwerp van de samenvatting: "${topic}". Schrijf een uitgebreide, correcte, examen-gerichte samenvatting in het Nederlands in het "summary"-veld. Zorg dat de JSON geldig is (let op ontsnapte aanhalingstekens en newlines als \\n).`
+      },
+      javascript: {
+        body: 'Een JavaScript-objectliteral (geen JSON) met velden id, title, category en summary. Het summary-veld is een HTML-string met Tailwind-classes, in dezelfde visuele stijl als je bestaande samenvattingen (gekleurde kaartjes, tabellen, code-blokken). Dit geeft het mooiste resultaat op je site.',
+        prompt: topic => `Je bent een expert-docent EN front-end designer. Maak een samenvatting-kaart voor mijn persoonlijke studieportaal (een Tailwind CSS webapp) over het onderwerp: "${topic}".
+
+Geef ENKEL een JavaScript-objectliteral terug (geen \`const x =\`, geen markdown code fence, geen uitleg errond) met exact deze vorm:
+
+{
+  id: "kebab-case-slug-van-het-onderwerp",
+  title: "Volledige titel",
+  category: "Vak of categorie",
+  summary: \`<div class="bg-gradient-to-r from-indigo-500 to-purple-500 rounded-2xl p-6 mb-8 text-white">
+  <h1 class="text-2xl font-bold mb-1">Titel van het hoofdstuk</h1>
+  <p class="text-indigo-100 text-sm">Korte ondertitel met kernthema's</p>
+</div>
+... (rest van de HTML) ...\`
+}
+
+Regels voor de HTML in "summary":
+- Gebruik enkel Tailwind CSS utility classes (geen losse <style>).
+- Bouw met kleurgecodeerde kaartjes per sectie: <div class="border-l-4 border-{kleur}-500 bg-{kleur}-50 rounded-xl p-4 mb-4"> voor definities/uitleg.
+- Gebruik <table class="w-full text-sm border-collapse mb-5"> met <thead>/<tbody> voor vergelijkingen.
+- Gebruik <pre class="bg-slate-900 text-green-400 rounded-xl p-4 text-sm overflow-x-auto mb-4"><code>...</code></pre> voor codevoorbeelden.
+- Gebruik <h2 class="text-2xl font-bold text-slate-900 mt-6 mb-3"> voor secties.
+- Sluit af met een rij kleine begrippen-chips: <div class="grid grid-cols-2 gap-2 mb-8"> met per begrip <code class="bg-{kleur}-100 text-{kleur}-700 px-2 py-0.5 rounded text-xs font-bold">Term</code><span class="text-slate-600 text-xs">Definitie</span>.
+- Wissel kleuren af per sectie (orange/blue/emerald/violet/amber/rose/sky/teal/indigo) voor visuele afwisseling.
+- Zorg dat alle backticks/dollar-tekens binnen de template literal correct werken (gebruik geen ongeëscapete \` of \${ in de tekst zelf).
+- Inhoud moet correct, volledig en examen-gericht zijn — geen verzonnen feiten.
+
+Output: enkel het JavaScript-object, direct plakbaar in het "JavaScript object"-veld van mijn site.`
+      }
+    };
+
     const state = {
       token: localStorage.getItem(TOKEN_STORAGE_KEY) || '',
       geminiKey: localStorage.getItem(GEMINI_STORAGE_KEY) || '',
@@ -780,7 +1080,11 @@
       selectedFilename: null,
       matches: [],
       matchIndex: -1,
-      activeTab: 'summary'
+      activeTab: 'summary',
+      examPool: null,
+      examScore: { earned: 0, total: 0, answered: 0, count: 0 },
+      sortMode: localStorage.getItem(SORT_STORAGE_KEY) || 'recent',
+      groupMode: localStorage.getItem(GROUP_MODE_STORAGE_KEY) || 'none'
     };
 
     const $ = id => document.getElementById(id);
@@ -789,7 +1093,8 @@
       syncDot: $('syncDot'), syncText: $('syncText'), status: $('status'),
       mainHeaderTitle: $('mainHeaderTitle'), mainHeaderSubtitle: $('mainHeaderSubtitle'),
       dashboardView: $('dashboardView'), readerView: $('readerView'), editorView: $('editorView'),
-      gistList: $('gistList'), gistSearch: $('gistSearch'), summaryCount: $('summaryCount'), dashboardCoursesGrid: $('dashboardCoursesGrid'),
+      gistList: $('gistList'), gistSearch: $('gistSearch'), summaryCount: $('summaryCount'), dashboardCoursesGrid: $('dashboardCoursesGrid'), dashboardMoreHint: $('dashboardMoreHint'),
+      sortSelect: $('sortSelect'), groupModeSelect: $('groupModeSelect'), summaryGroup: $('summaryGroup'), groupSuggestions: $('groupSuggestions'),
       courseTitle: $('courseTitle'), courseFormat: $('courseFormat'), courseMeta: $('courseMeta'),
       renderedContent: $('renderedContent'), contentSearch: $('contentSearch'), matchInfo: $('matchInfo'),
       summaryTab: $('summaryTab'), quizTab: $('quizTab'), tutorTab: $('tutorTab'),
@@ -803,7 +1108,17 @@
       quizOutput: $('quizOutput'), generateQuizBtn: $('generateQuizBtn'),
       quizCount: $('quizCount'), quizType: $('quizType'),
       chatLog: $('chatLog'), chatInput: $('chatInput'), sendChatBtn: $('sendChatBtn'),
-      saveBtn: $('saveBtn')
+      saveBtn: $('saveBtn'),
+      examPoolSection: $('examPoolSection'), geminiQuizSection: $('geminiQuizSection'),
+      examEssayCount: $('examEssayCount'), examHardCount: $('examHardCount'), examStandardCount: $('examStandardCount'),
+      examEssayMax: $('examEssayMax'), examHardMax: $('examHardMax'), examStandardMax: $('examStandardMax'),
+      examChapterFilter: $('examChapterFilter'),
+      startExamPoolBtn: $('startExamPoolBtn'), resetExamPoolBtn: $('resetExamPoolBtn'),
+      examScoreboard: $('examScoreboard'), examScoreNum: $('examScoreNum'), examScoreDetail: $('examScoreDetail'),
+      themeToggleBtn: $('themeToggleBtn'), deleteBtn: $('deleteBtn'), printBtn: $('printBtn'),
+      formatHelpBtn: $('formatHelpBtn'), formatHelpDialog: $('formatHelpDialog'),
+      formatHelpBody: $('formatHelpBody'), formatHelpPrompt: $('formatHelpPrompt'), copyFormatHelpBtn: $('copyFormatHelpBtn'),
+      editorWordCount: $('editorWordCount'), copyContentBtn: $('copyContentBtn')
     };
 
     function toggleMenu() {
@@ -821,6 +1136,70 @@
       els.syncText.textContent = state.token ? 'GitHub sync actief' : 'Token niet ingesteld';
     }
 
+    function applyTheme(theme) {
+      const dark = theme === 'dark';
+      document.body.classList.toggle('dark', dark);
+      els.themeToggleBtn.textContent = dark ? '☀️' : '🌙';
+      els.themeToggleBtn.title = dark ? 'Licht thema' : 'Donker thema';
+    }
+
+    function toggleTheme() {
+      const next = document.body.classList.contains('dark') ? 'light' : 'dark';
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+      applyTheme(next);
+    }
+
+    function openFormatHelp() {
+      const format = els.formatSelect.value;
+      const help = FORMAT_HELP[format] || FORMAT_HELP.markdown;
+      const topic = els.summaryTitle.value.trim() || '[VUL HIER JE ONDERWERP IN]';
+      els.formatHelpBody.textContent = help.body;
+      els.formatHelpPrompt.value = help.prompt(topic);
+      els.formatHelpPrompt.scrollTop = 0;
+      els.formatHelpDialog.showModal();
+    }
+
+    async function copyFormatHelpPrompt() {
+      try {
+        await navigator.clipboard.writeText(els.formatHelpPrompt.value);
+        setStatus('Prompt gekopieerd.', 'success');
+      } catch (_) {
+        els.formatHelpPrompt.select();
+        setStatus('Kopiëren mislukt — tekst is geselecteerd, gebruik Ctrl+C.', 'error');
+      }
+    }
+
+    async function copyEditorContent() {
+      try {
+        await navigator.clipboard.writeText(els.summaryContent.value);
+        setStatus('Inhoud gekopieerd.', 'success');
+      } catch (_) {
+        setStatus('Kopiëren mislukt.', 'error');
+      }
+    }
+
+    function updateWordCount() {
+      const text = els.summaryContent.value.trim();
+      const words = text ? text.split(/\s+/).length : 0;
+      els.editorWordCount.textContent = words + ' woorden - ' + text.length + ' tekens';
+    }
+
+    async function deleteSummary() {
+      if (!state.selected) return;
+      if (!confirm('"' + state.selected.title + '" definitief verwijderen? Dit kan niet ongedaan gemaakt worden.')) return;
+      try {
+        setStatus('Verwijderen...');
+        await githubRequest('/gists/' + state.selected.id, { method: 'DELETE' });
+        state.gists = state.gists.filter(gist => gist.id !== state.selected.id);
+        state.selected = null;
+        renderGists();
+        showView('dashboard');
+        setStatus('Samenvatting verwijderd.', 'success');
+      } catch (error) {
+        setStatus('Verwijderen mislukt: ' + error.message, 'error');
+      }
+    }
+
     function escapeHtml(value = '') {
       return String(value)
         .replace(/&/g, '&amp;')
@@ -831,7 +1210,20 @@
     }
 
     function parseTitle(description = '') {
-      return description.startsWith(APP_MARKER) ? description.replace(APP_MARKER, '').trim() || 'Ongetiteld' : 'Ongetiteld';
+      if (!description.startsWith(APP_MARKER)) return 'Ongetiteld';
+      const rest = description.replace(APP_MARKER, '').trim().replace(/\s*\[\[group:[^\]]*\]\]\s*$/, '').trim();
+      return rest || 'Ongetiteld';
+    }
+
+    function parseGroup(description = '') {
+      const match = /\[\[group:([^\]]*)\]\]/.exec(description || '');
+      if (!match) return '';
+      try { return decodeURIComponent(match[1]); } catch (_) { return match[1]; }
+    }
+
+    function buildDescription(title, group) {
+      const base = APP_MARKER + ' ' + title;
+      return group ? base + ' [[group:' + encodeURIComponent(group) + ']]' : base;
     }
 
     function normalize(value) {
@@ -915,29 +1307,70 @@
       }
     }
 
+    function sortGists(list) {
+      const arr = [...list];
+      if (state.sortMode === 'title') {
+        arr.sort((a, b) => a.title.localeCompare(b.title, 'nl'));
+      } else if (state.sortMode === 'group') {
+        arr.sort((a, b) => (a.group || 'zzzzzz').localeCompare(b.group || 'zzzzzz', 'nl') || new Date(b.updated_at) - new Date(a.updated_at));
+      } else {
+        arr.sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
+      }
+      return arr;
+    }
+
+    function buildGistListItem(gist) {
+      const item = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'course-btn' + (state.selected?.id === gist.id ? ' active' : '');
+      btn.innerHTML =
+        '<span class="course-icon">' + escapeHtml(gist.formatLabel.slice(0, 1)) + '</span>' +
+        '<span style="min-width:0;"><span class="course-title">' + escapeHtml(gist.title) + '</span>' +
+        '<span class="course-meta">' + escapeHtml(gist.formatLabel) + ' - ' + new Date(gist.updated_at).toLocaleString() + '</span>' +
+        (gist.group && state.groupMode !== 'group' ? '<span class="group-chip">' + escapeHtml(gist.group) + '</span>' : '') +
+        '</span>';
+      btn.addEventListener('click', () => loadGist(gist.id));
+      item.appendChild(btn);
+      return item;
+    }
+
     function renderGists() {
       const query = normalize(els.gistSearch.value);
-      const items = state.gists.filter(gist => !query || normalize(gist.title).includes(query) || normalize(gist.formatLabel).includes(query));
+      const filtered = state.gists.filter(gist => !query || normalize(gist.title).includes(query) || normalize(gist.formatLabel).includes(query) || normalize(gist.group || '').includes(query));
+      const items = sortGists(filtered);
       els.gistList.innerHTML = '';
       els.summaryCount.textContent = String(state.gists.length);
       if (!items.length) {
         els.gistList.innerHTML = '<li class="muted" style="padding:12px;">Geen samenvattingen gevonden.</li>';
+        renderDashboardCards();
+        updateGroupSuggestions();
         return;
       }
-      for (const gist of items) {
-        const item = document.createElement('li');
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'course-btn' + (state.selected?.id === gist.id ? ' active' : '');
-        btn.innerHTML =
-          '<span class="course-icon">' + escapeHtml(gist.formatLabel.slice(0, 1)) + '</span>' +
-          '<span style="min-width:0;"><span class="course-title">' + escapeHtml(gist.title) + '</span>' +
-          '<span class="course-meta">' + escapeHtml(gist.formatLabel) + ' - ' + new Date(gist.updated_at).toLocaleString() + '</span></span>';
-        btn.addEventListener('click', () => loadGist(gist.id));
-        item.appendChild(btn);
-        els.gistList.appendChild(item);
+      if (state.groupMode === 'group') {
+        const groups = new Map();
+        for (const gist of items) {
+          const key = gist.group || 'Zonder groep';
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(gist);
+        }
+        const keys = Array.from(groups.keys()).sort((a, b) => {
+          if (a === 'Zonder groep') return 1;
+          if (b === 'Zonder groep') return -1;
+          return a.localeCompare(b, 'nl');
+        });
+        for (const key of keys) {
+          const header = document.createElement('li');
+          header.className = 'group-header';
+          header.textContent = key;
+          els.gistList.appendChild(header);
+          for (const gist of groups.get(key)) els.gistList.appendChild(buildGistListItem(gist));
+        }
+      } else {
+        for (const gist of items) els.gistList.appendChild(buildGistListItem(gist));
       }
       renderDashboardCards();
+      updateGroupSuggestions();
     }
 
     function renderDashboardCards() {
@@ -953,10 +1386,14 @@
         btn.innerHTML =
           '<span class="card-icon">' + escapeHtml(gist.formatLabel.slice(0, 1)) + '</span>' +
           '<h3>' + escapeHtml(gist.title) + '</h3>' +
-          '<p class="muted">' + escapeHtml(gist.formatLabel) + ' - ' + new Date(gist.updated_at).toLocaleString() + '</p>';
+          '<p class="muted">' + escapeHtml(gist.formatLabel) + ' - ' + new Date(gist.updated_at).toLocaleString() + '</p>' +
+          (gist.group ? '<div style="margin-top:8px;"><span class="group-chip">' + escapeHtml(gist.group) + '</span></div>' : '');
         btn.addEventListener('click', () => loadGist(gist.id));
         els.dashboardCoursesGrid.appendChild(btn);
       }
+      const hidden = state.gists.length <= 6;
+      els.dashboardMoreHint.classList.toggle('hidden', hidden);
+      if (!hidden) els.dashboardMoreHint.textContent = '+' + (state.gists.length - 6) + ' meer in de zijbalk — zoek, sorteer of groepeer daar.';
     }
 
     async function fetchAppGists() {
@@ -983,6 +1420,7 @@
           return {
             id: gist.id,
             title: parseTitle(gist.description),
+            group: parseGroup(gist.description),
             filename: summary.filename,
             format,
             formatLabel: FORMAT_CONFIG[format]?.label || 'Bestand',
@@ -1005,6 +1443,7 @@
         state.selected = {
           id: gist.id,
           title: parseTitle(gist.description),
+          group: parseGroup(gist.description),
           content: summary.file.content,
           filename: summary.filename,
           format,
@@ -1013,8 +1452,11 @@
         };
         state.selectedFilename = summary.filename;
         state.activeTab = 'summary';
+        state.examPool = null;
+        state.examScore = { earned: 0, total: 0, answered: 0, count: 0 };
         els.contentSearch.value = '';
         els.quizOutput.innerHTML = '<p class="muted">Stel je voorkeuren in en start de quiz.</p>';
+        els.examScoreboard.classList.add('hidden');
         els.chatLog.innerHTML = '<div class="msg">Stel een vraag over de geopende samenvatting. Gemini gebruikt de inhoud van deze SV als context.</div>';
         renderReader();
         renderGists();
@@ -1046,6 +1488,7 @@
             category: parsed.category || FORMAT_CONFIG[format].label,
             summary: parsed.summary || parsed.content || JSON.stringify(parsed, null, 2),
             quiz: parsed.quiz,
+            examPool: parsed.examPool,
             parsed,
             raw: JSON.stringify(parsed, null, 2),
             hasSummaryField
@@ -1161,7 +1604,229 @@
       state.matchIndex = state.matches.length ? 0 : -1;
       els.matchInfo.textContent = state.matches.length + ' hits';
       if (Array.isArray(data.quiz) && data.quiz.length) renderQuiz(data.quiz);
+      setupExamPool(data.examPool);
       setTab(state.activeTab);
+    }
+
+    function isValidExamPool(pool) {
+      return pool && typeof pool === 'object' &&
+        ['essay', 'hard', 'standard'].some(key => Array.isArray(pool[key]) && pool[key].length);
+    }
+
+    function setupExamPool(pool) {
+      const valid = isValidExamPool(pool);
+      state.examPool = valid ? pool : null;
+      els.examPoolSection.classList.toggle('hidden', !valid);
+      els.geminiQuizSection.classList.toggle('hidden', valid);
+      els.examScoreboard.classList.add('hidden');
+      if (!valid) return;
+
+      const essay = pool.essay || [];
+      const hard = pool.hard || [];
+      const standard = pool.standard || [];
+      els.examEssayMax.textContent = 'van ' + essay.length + ' beschikbaar';
+      els.examHardMax.textContent = 'van ' + hard.length + ' beschikbaar';
+      els.examStandardMax.textContent = 'van ' + standard.length + ' beschikbaar';
+      els.examEssayCount.max = essay.length;
+      els.examHardCount.max = hard.length;
+      els.examStandardCount.max = standard.length;
+      els.examEssayCount.value = Math.min(Number(els.examEssayCount.value) || 0, essay.length);
+      els.examHardCount.value = Math.min(Number(els.examHardCount.value) || 0, hard.length);
+      els.examStandardCount.value = Math.min(Number(els.examStandardCount.value) || 0, standard.length);
+
+      const chapters = Array.from(new Set([...essay, ...hard, ...standard].map(q => q.chapter).filter(Boolean))).sort();
+      els.examChapterFilter.innerHTML = '<option value="">Alle hoofdstukken</option>' +
+        chapters.map(ch => '<option value="' + escapeHtml(ch) + '">' + escapeHtml(ch) + '</option>').join('');
+
+      els.quizOutput.innerHTML = '<p class="muted">Stel hierboven in hoeveel vragen van elk type je wil en start het oefenexamen.</p>';
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function normalizeAnswer(value) {
+      return String(value || '')
+        .trim()
+        .toLowerCase()
+        .normalize('NFD').replace(/[̀-ͯ]/g, '')
+        .replace(/\s+/g, ' ');
+    }
+
+    function updateExamScoreboard() {
+      const s = state.examScore;
+      els.examScoreNum.textContent = s.earned + ' / ' + s.total;
+      els.examScoreDetail.textContent = s.answered + ' van ' + s.count + ' vragen beantwoord';
+      els.examScoreboard.classList.remove('hidden');
+    }
+
+    function awardPoints(points) {
+      state.examScore.earned += points;
+      state.examScore.answered += 1;
+      updateExamScoreboard();
+    }
+
+    function startExamPool() {
+      if (!state.examPool) return;
+      const chapterFilter = els.examChapterFilter.value;
+      const filterByChapter = list => chapterFilter ? list.filter(q => q.chapter === chapterFilter) : list;
+      const essayPool = filterByChapter(state.examPool.essay || []);
+      const hardPool = filterByChapter(state.examPool.hard || []);
+      const standardPool = filterByChapter(state.examPool.standard || []);
+
+      const essayCount = Math.max(0, Math.min(Number(els.examEssayCount.value) || 0, essayPool.length));
+      const hardCount = Math.max(0, Math.min(Number(els.examHardCount.value) || 0, hardPool.length));
+      const standardCount = Math.max(0, Math.min(Number(els.examStandardCount.value) || 0, standardPool.length));
+
+      const selected = [
+        ...shuffle(essayPool).slice(0, essayCount).map(q => ({ ...q, kind: 'essay', points: q.points || 5 })),
+        ...shuffle(hardPool).slice(0, hardCount).map(q => ({ ...q, kind: 'hard', points: q.points || 2 })),
+        ...shuffle(standardPool).slice(0, standardCount).map(q => ({ ...q, kind: 'standard', points: q.points || 1 }))
+      ];
+
+      if (!selected.length) {
+        setStatus('Kies minstens 1 vraag om te starten.', 'error');
+        return;
+      }
+
+      const finalOrder = shuffle(selected);
+      state.examScore = {
+        earned: 0,
+        total: finalOrder.reduce((sum, q) => sum + (q.points || 0), 0),
+        answered: 0,
+        count: finalOrder.length
+      };
+      updateExamScoreboard();
+      renderExamPoolQuiz(finalOrder);
+      setStatus('Oefenexamen gestart: ' + finalOrder.length + ' vragen, ' + state.examScore.total + ' punten.', 'success');
+    }
+
+    function renderExamPoolQuiz(questions) {
+      els.quizOutput.innerHTML = '';
+      questions.forEach((q, index) => {
+        const card = document.createElement('article');
+        card.className = 'quiz-card';
+
+        const badges = document.createElement('div');
+        badges.style.marginBottom = '10px';
+        badges.innerHTML =
+          (q.chapter ? '<span class="chapter-badge">' + escapeHtml(q.chapter) + '</span>' : '') +
+          '<span class="points-badge">' + (q.points || 0) + ' pt' + (q.points === 1 ? '' : 'en') + '</span>';
+        card.appendChild(badges);
+
+        const qTitle = document.createElement('h3');
+        qTitle.textContent = (index + 1) + '. ' + q.question;
+        card.appendChild(qTitle);
+
+        const feedback = document.createElement('div');
+        feedback.className = 'feedback-box hidden';
+
+        if (q.kind === 'essay') {
+          const area = document.createElement('div');
+          area.className = 'open-answer-area';
+          const input = document.createElement('textarea');
+          input.placeholder = 'Typ hier je antwoord (of schrijf het op papier/whiteboard)...';
+          input.style.minHeight = '90px';
+          const revealBtn = document.createElement('button');
+          revealBtn.type = 'button';
+          revealBtn.className = 'primary';
+          revealBtn.textContent = 'Toon modelantwoord';
+          area.appendChild(input);
+          area.appendChild(revealBtn);
+          card.appendChild(area);
+
+          revealBtn.onclick = () => {
+            feedback.classList.remove('hidden');
+            feedback.className = 'feedback-box info';
+            feedback.textContent = q.answer || '(geen modelantwoord beschikbaar)';
+
+            const gradeRow = document.createElement('div');
+            gradeRow.className = 'essay-grade-row';
+            const full = document.createElement('button');
+            full.type = 'button';
+            full.textContent = 'Volledig juist (+' + q.points + ')';
+            const half = document.createElement('button');
+            half.type = 'button';
+            half.textContent = 'Deels juist (+' + Math.round((q.points / 2) * 10) / 10 + ')';
+            const none = document.createElement('button');
+            none.type = 'button';
+            none.textContent = 'Fout (+0)';
+            gradeRow.appendChild(full);
+            gradeRow.appendChild(half);
+            gradeRow.appendChild(none);
+            card.appendChild(gradeRow);
+
+            const grade = points => {
+              full.disabled = half.disabled = none.disabled = true;
+              awardPoints(points);
+            };
+            full.onclick = () => grade(q.points);
+            half.onclick = () => grade(Math.round((q.points / 2) * 10) / 10);
+            none.onclick = () => grade(0);
+            revealBtn.disabled = true;
+          };
+        } else if (q.type === 'fill') {
+          const area = document.createElement('div');
+          area.className = 'open-answer-area';
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.className = 'blank-input';
+          input.placeholder = 'jouw antwoord...';
+          const checkBtn = document.createElement('button');
+          checkBtn.type = 'button';
+          checkBtn.className = 'primary';
+          checkBtn.textContent = 'Controleer';
+          const row = document.createElement('div');
+          row.style.display = 'flex';
+          row.style.gap = '10px';
+          row.style.flexWrap = 'wrap';
+          row.appendChild(input);
+          row.appendChild(checkBtn);
+          area.appendChild(row);
+          card.appendChild(area);
+
+          checkBtn.onclick = () => {
+            const blanks = (q.blanks || []).map(normalizeAnswer);
+            const isCorrect = blanks.includes(normalizeAnswer(input.value));
+            input.classList.add(isCorrect ? 'correct' : 'wrong');
+            input.disabled = true;
+            checkBtn.disabled = true;
+            feedback.classList.remove('hidden');
+            feedback.className = 'feedback-box ' + (isCorrect ? 'correct' : 'wrong');
+            feedback.textContent = (isCorrect ? '✅ Correct! ' : '❌ Fout, correct antwoord: ' + (q.blanks || []).join(' / ') + '. ') + (q.explanation || '');
+            awardPoints(isCorrect ? q.points : 0);
+          };
+        } else {
+          const options = document.createElement('div');
+          options.className = 'quiz-options';
+          const correctIdx = Number(q.correctIndex ?? q.correct ?? 0);
+          (q.options || []).forEach((opt, oIdx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = String.fromCharCode(65 + oIdx) + '. ' + opt;
+            btn.onclick = () => {
+              options.querySelectorAll('button').forEach(b => b.disabled = true);
+              const isCorrect = oIdx === correctIdx;
+              btn.classList.add(isCorrect ? 'correct' : 'wrong');
+              if (!isCorrect) options.children[correctIdx]?.classList.add('correct');
+              feedback.textContent = (isCorrect ? '✅ Correct! ' : '❌ Fout. ') + (q.explanation || '');
+              feedback.className = 'feedback-box ' + (isCorrect ? 'correct' : 'wrong');
+              feedback.classList.remove('hidden');
+              awardPoints(isCorrect ? q.points : 0);
+            };
+            options.appendChild(btn);
+          });
+          card.appendChild(options);
+        }
+
+        card.appendChild(feedback);
+        els.quizOutput.appendChild(card);
+      });
     }
 
     function jumpMatch(direction) {
@@ -1186,9 +1851,12 @@
       state.selectedFilename = null;
       els.editorTitle.textContent = 'Nieuwe samenvatting';
       els.summaryTitle.value = '';
+      els.summaryGroup.value = '';
       els.formatSelect.value = 'markdown';
       els.summaryContent.value = '';
       updateEditorPreview();
+      updateWordCount();
+      updateGroupSuggestions();
       renderGists();
       showView('editor');
       setStatus('Nieuwe samenvatting gestart.');
@@ -1198,10 +1866,18 @@
       if (!state.selected) return startNew();
       els.editorTitle.textContent = 'Samenvatting bewerken';
       els.summaryTitle.value = state.selected.title;
+      els.summaryGroup.value = state.selected.group || '';
       els.formatSelect.value = state.selected.format;
       els.summaryContent.value = state.selected.content;
       updateEditorPreview();
+      updateWordCount();
+      updateGroupSuggestions();
       showView('editor');
+    }
+
+    function updateGroupSuggestions() {
+      const groups = Array.from(new Set(state.gists.map(gist => gist.group).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'nl'));
+      els.groupSuggestions.innerHTML = groups.map(group => '<option value="' + escapeHtml(group) + '"></option>').join('');
     }
 
     function validateAndFormat(applyFormatting) {
@@ -1228,6 +1904,7 @@
       const format = els.formatSelect.value;
       const parsedData = getDisplayData(format, els.summaryContent.value, '');
       const title = els.summaryTitle.value.trim() || parsedData.title || 'Ongetiteld';
+      const group = els.summaryGroup.value.trim();
       const targetFilename = FORMAT_CONFIG[format].filename;
       const files = { [targetFilename]: { content: els.summaryContent.value || '' } };
       if (state.selected?.id && state.selectedFilename && state.selectedFilename !== targetFilename && SUMMARY_FILENAMES.includes(state.selectedFilename)) {
@@ -1238,7 +1915,7 @@
         format,
         targetFilename,
         body: {
-          description: APP_MARKER + ' ' + title,
+          description: buildDescription(title, group),
           public: false,
           files
         }
@@ -1544,6 +2221,16 @@
       $('editBtn').addEventListener('click', editCurrent);
       $('cancelEditBtn').addEventListener('click', () => state.selected ? showView('reader') : showView('dashboard'));
       els.gistSearch.addEventListener('input', renderGists);
+      els.sortSelect.addEventListener('change', () => {
+        state.sortMode = els.sortSelect.value;
+        localStorage.setItem(SORT_STORAGE_KEY, state.sortMode);
+        renderGists();
+      });
+      els.groupModeSelect.addEventListener('change', () => {
+        state.groupMode = els.groupModeSelect.value;
+        localStorage.setItem(GROUP_MODE_STORAGE_KEY, state.groupMode);
+        renderGists();
+      });
       els.saveBtn.addEventListener('click', saveSummary);
       $('formatBtn').addEventListener('click', () => {
         try {
@@ -1556,7 +2243,13 @@
       });
       els.summaryTitle.addEventListener('input', updateEditorPreview);
       els.formatSelect.addEventListener('change', updateEditorPreview);
-      els.summaryContent.addEventListener('input', updateEditorPreview);
+      els.summaryContent.addEventListener('input', () => { updateEditorPreview(); updateWordCount(); });
+      els.themeToggleBtn.addEventListener('click', toggleTheme);
+      els.deleteBtn.addEventListener('click', deleteSummary);
+      els.printBtn.addEventListener('click', () => window.print());
+      els.formatHelpBtn.addEventListener('click', openFormatHelp);
+      els.copyFormatHelpBtn.addEventListener('click', copyFormatHelpPrompt);
+      els.copyContentBtn.addEventListener('click', copyEditorContent);
       els.contentSearch.addEventListener('input', renderReader);
       $('prevMatchBtn').addEventListener('click', () => jumpMatch(-1));
       $('nextMatchBtn').addEventListener('click', () => jumpMatch(1));
@@ -1567,6 +2260,13 @@
       $('clearQuizBtn').addEventListener('click', () => {
         els.quizOutput.innerHTML = '<p class="muted">Quiz gewist.</p>';
         setStatus('Quiz gewist.');
+      });
+      els.startExamPoolBtn.addEventListener('click', startExamPool);
+      els.resetExamPoolBtn.addEventListener('click', () => {
+        state.examScore = { earned: 0, total: 0, answered: 0, count: 0 };
+        els.examScoreboard.classList.add('hidden');
+        els.quizOutput.innerHTML = '<p class="muted">Stel hierboven in hoeveel vragen van elk type je wil en start het oefenexamen.</p>';
+        setStatus('Oefenexamen gereset.');
       });
       els.sendChatBtn.addEventListener('click', sendChat);
       els.chatInput.addEventListener('keydown', event => { if (event.key === 'Enter') sendChat(); });
@@ -1579,6 +2279,9 @@
     }
 
     async function initialize() {
+      applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+      els.sortSelect.value = state.sortMode;
+      els.groupModeSelect.value = state.groupMode;
       wireEvents();
       updateSyncUi();
       renderGists();
