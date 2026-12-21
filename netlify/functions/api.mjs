@@ -292,6 +292,43 @@ export default async (req) => {
       return json({ added, skipped });
     }
 
+    // Vaste samenvattingen uit de repo (seed/ -> seed-data.mjs): toevoegen, bijwerken of een vak geven.
+    if (path === "seed" && method === "POST") {
+      const { default: seed } = await import("./seed-data.mjs");
+      const idx = await readIndex(s);
+      let added = 0, updated = 0, same = 0, retagged = 0;
+      for (const r of seed.retag || []) {
+        for (const m of idx) {
+          if (m.title !== r.title || m.course) continue;
+          const rec = await s.get(`item/${m.id}`, { type: "json" });
+          if (!rec) continue;
+          rec.course = r.course;
+          await s.setJSON(`item/${rec.id}`, rec);
+          m.course = r.course;
+          retagged++;
+        }
+      }
+      for (const it of seed.items) {
+        const found = idx.find((m) => m.title === it.title);
+        if (!found) {
+          const rec = clean({ ...it });
+          await s.setJSON(`item/${rec.id}`, rec);
+          idx.push(metaOf(rec));
+          added++;
+          continue;
+        }
+        const old = await s.get(`item/${found.id}`, { type: "json" });
+        if (old && old.content === it.content && old.course === it.course) { same++; continue; }
+        const next = clean({ title: it.title, course: it.course, format: it.format, content: it.content }, old || {});
+        next.id = found.id;
+        await s.setJSON(`item/${next.id}`, next);
+        idx[idx.indexOf(found)] = metaOf(next);
+        updated++;
+      }
+      await s.setJSON("_index", idx);
+      return json({ added, updated, same, retagged });
+    }
+
     if (path === "ai" && method === "POST") {
       return json(await ai(s, await req.json()));
     }

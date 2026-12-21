@@ -456,4 +456,15 @@ $('importGo').onclick = async () => {
   $('importGo').disabled = false;
 };
 
+/* ---------- Vaste samenvattingen uit de repo (seed/) ---------- */
+$('seedGo').onclick = async () => {
+  const log = $('importLog'); $('seedGo').disabled = true; log.textContent = 'Laden…';
+  try {
+    const r = await api('seed', { method: 'POST', body: {} });
+    log.textContent = `Klaar: ${r.added} toegevoegd, ${r.updated} bijgewerkt, ${r.same} ongewijzigd, ${r.retagged} kregen een vak.`;
+    await loadItems(); renderHome();
+  } catch (e) { log.textContent = 'Mislukt: ' + e.message; }
+  $('seedGo').disabled = false;
+};
+
 boot();
