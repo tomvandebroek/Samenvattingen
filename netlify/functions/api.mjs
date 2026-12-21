@@ -100,23 +100,34 @@ async function saveRecord(s, rec) {
 async function gemini(parts, { json: wantJson = false, temperature = 0.35 } = {}) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("GEMINI_API_KEY is nog niet ingesteld in Netlify.");
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-  const resp = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({
-        contents: parts,
-        generationConfig: { temperature, ...(wantJson ? { responseMimeType: "application/json" } : {}) },
-      }),
-    },
-  );
-  const data = await resp.json().catch(() => ({}));
-  if (!resp.ok) throw new Error(data?.error?.message || `Gemini-fout (${resp.status})`);
-  const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("\n").trim();
-  if (!text) throw new Error("Gemini gaf geen tekst terug.");
-  return text;
+  const main = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  // Bij overbelasting (503/429) eerst opnieuw proberen, dan een lichter model als reserve.
+  const models = [main, main, "gemini-2.5-flash-lite", "gemini-2.0-flash"].filter((m, i, a) => i < 2 || m !== main);
+  let lastError = "Gemini is momenteel niet bereikbaar.";
+  for (let i = 0; i < models.length; i++) {
+    if (i > 0) await new Promise((r) => setTimeout(r, 700 * i));
+    const resp = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${models[i]}:generateContent`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({
+          contents: parts,
+          generationConfig: { temperature, ...(wantJson ? { responseMimeType: "application/json" } : {}) },
+        }),
+      },
+    );
+    const data = await resp.json().catch(() => ({}));
+    if (resp.ok) {
+      const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("\n").trim();
+      if (text) return text;
+      lastError = "Gemini gaf geen tekst terug.";
+      continue;
+    }
+    lastError = data?.error?.message || `Gemini-fout (${resp.status})`;
+    if (![429, 500, 503, 504].includes(resp.status)) break; // andere fouten heeft opnieuw proberen geen zin
+  }
+  throw new Error(lastError);
 }
 function parseJson(text) {
   const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
