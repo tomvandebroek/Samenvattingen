@@ -60,5 +60,4 @@ course: AI.NET
 - Leg de drie solutions en hun taak uit. Hoe bereikt Azure je lokale bot?
 - Welke 7 tools heeft jouw bot en welke voegt/wijzigt data?
 
-## Mijn bot: ScoutsUitleen Bot
-Voeg zelf aan toe: je 3 tabellen en relaties, de 7 tools, de 5 cards, wat creatief is.
+> Mijn eigen bot staat uitgewerkt in de aparte samenvatting **Mijn project: ScoutsUitleen Bot** (architectuur, tools, cards, examenvragen met antwoorden).

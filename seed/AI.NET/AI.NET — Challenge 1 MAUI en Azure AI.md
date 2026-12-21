@@ -58,6 +58,3 @@ course: AI.NET
 - Hoe is jouw API gelaagd (Controller/Service/Repository), waarom async, waarom een Repository?
 - Welk AI-model gebruik je, hoe trainde je het, welke tags/negatieven?
 - Hoe bereikt je telefoon je lokale API (Ngrok)?
-
-## Mijn app: SplitSnap
-Voeg hier zelf aan toe (je kent het best): welke AI-service, welke tabellen (1-op-veel), welke 2 messages, hoe de navigatie werkt en wat creatief is.

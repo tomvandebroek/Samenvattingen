@@ -64,15 +64,32 @@ function renderTable(rows) {
   return `<div class="tw"><table><thead><tr>${head.map((h) => `<th>${inline(h)}</th>`).join("")}</tr></thead><tbody>${body.map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 
+// ```erd: een regel zonder inspringing = entiteit; ingesprongen regels = attributen ("naam PK", "clubId FK1 NNA", "email AK NA")
+function renderErd(lines) {
+  const ents = []; let cur = null;
+  for (const l of lines) {
+    if (!l.trim()) continue;
+    if (!/^\s/.test(l)) { cur = { name: l.trim(), attrs: [] }; ents.push(cur); } else if (cur) cur.attrs.push(l.trim());
+  }
+  return `<div class="erd">${ents.map((e) => `<div class="ent"><div class="en">${esc(e.name)}</div>${e.attrs.map((a) => {
+    const w = a.split(/\s+/), name = w[0], tags = w.slice(1);
+    const key = tags.find((t) => /^(PK|AK|FK\d*)/.test(t)) || "";
+    const nul = tags.filter((t) => /^(NA|NNA)$/.test(t)).join(" ");
+    const other = tags.filter((t) => !/^(PK|AK|FK\d*|NA|NNA)$/.test(t)).join(" ");
+    const keys = tags.filter((t) => /^(PK|AK|FK\d*)$/.test(t));
+    return `<div class="at${keys.includes("PK") ? " pk" : ""}"><span class="an">${esc(name)}${other ? ` <i>${esc(other)}</i>` : ""}</span><span class="tg">${keys.map((k) => `<b class="k ${k.slice(0, 2).toLowerCase()}">${k}</b>`).join("")}${nul ? `<em>${nul}</em>` : ""}</span></div>`;
+  }).join("")}</div>`).join("")}</div>`;
+}
+
 function blocks(lines, file) {
   let out = "", i = 0;
   while (i < lines.length) {
     const ln = lines[i];
     if (!ln.trim()) { i++; continue; }
     if (ln.startsWith("```")) {
-      const buf = []; i++;
+      const kind = ln.slice(3).trim(); const buf = []; i++;
       while (i < lines.length && !lines[i].startsWith("```")) buf.push(lines[i++]);
-      i++; out += `<pre><code>${esc(buf.join("\n"))}</code></pre>`; continue;
+      i++; out += kind === "erd" ? renderErd(buf) : `<pre><code>${esc(buf.join("\n"))}</code></pre>`; continue;
     }
     const h3 = /^###\s+(.*)$/.exec(ln);
     if (h3) { out += `<h3>${inline(h3[1])}</h3>` + diagramFor(file, h3[1].trim()); i++; continue; }

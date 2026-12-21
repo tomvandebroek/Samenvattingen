@@ -226,3 +226,15 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 .dg .b3 { fill: color-mix(in srgb, #0891b2 22%, var(--panel)); stroke: #0891b2; } .dg .b4 { fill: color-mix(in srgb, #e11d48 20%, var(--panel)); stroke: #e11d48; } .dg .b5 { fill: color-mix(in srgb, #d97706 22%, var(--panel)); stroke: #d97706; }
 .dg [class^="b"] { stroke-width: 1.5; }
 @media print { .doc details.blk .known { display: none; } .doc details.blk { box-shadow: none; break-inside: avoid; } }
+
+.doc .erd { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin: 14px 0; }
+.doc .ent { border: 1.5px solid var(--c); border-radius: 10px; overflow: hidden; background: var(--panel); font-size: .88rem; }
+.doc .ent .en { background: var(--c); color: #fff; font-weight: 800; padding: 6px 10px; text-align: center; }
+[data-theme="dark"] .doc .ent .en { color: #0b1020; }
+.doc .ent .at { display: flex; justify-content: space-between; gap: 6px; padding: 4px 10px; border-top: 1px solid var(--line); }
+.doc .ent .at.pk { background: color-mix(in srgb, var(--c) 12%, transparent); font-weight: 700; border-bottom: 2px solid var(--c); }
+.doc .ent .at i { color: var(--muted); font-size: .8em; }
+.doc .ent .tg { display: flex; gap: 4px; align-items: center; white-space: nowrap; }
+.doc .ent .k { font-size: .7rem; padding: 0 5px; border-radius: 5px; color: #fff; background: var(--muted); }
+.doc .ent .k.pk { background: #d97706; } .doc .ent .k.fk { background: #4f46e5; } .doc .ent .k.ak { background: #059669; }
+.doc .ent em { font-style: normal; font-size: .68rem; color: var(--muted); }

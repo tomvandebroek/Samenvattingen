@@ -108,6 +108,24 @@ D.sqli = svg(640, 100,
   box(6, 22, 170, 54, 1, ["Invoer", "' OR 1=1 --"]) + box(236, 22, 200, 54, 4, ["Query wordt aaneengeplakt", "WHERE naam = '' OR 1=1 --'"]) + box(496, 22, 138, 54, 3, ["Database", "geeft alle rijen"]) +
   arrow(176, 49, 236, 49) + arrow(436, 49, 496, 49), "Oplossing: prepared statements, zodat invoer nooit als code wordt gelezen.");
 
+
+D.scouts = svg(640, 250,
+  box(10, 10, 190, 50, 1, ["React-client / Teams", "POST /api/chat"]) + box(250, 10, 150, 50, 5, ["Bot.API :5020", "cards bouwen"]) +
+  box(450, 10, 180, 50, 2, ["Bot.Core", "AIAgent + 9 tools"]) + box(450, 100, 180, 50, 4, ["Azure OpenAI", "gpt-41-mini"]) +
+  box(250, 100, 150, 50, 3, ["ScoutsUitleen API", ":5010, EF Core"]) + box(250, 190, 150, 50, 5, ["SQL Server", "LocalDB"]) +
+  arrow(200, 35, 250, 35) + arrow(400, 35, 450, 35) + arrow(500, 60, 400, 112, "tools") + arrow(540, 60, 540, 100) + arrow(325, 150, 325, 190),
+  "De bot bevat geen regels: die zitten in de API. Het model beslist zelf welke tool het oproept.");
+
+D.defuse = svg(640, 170,
+  box(6, 50, 150, 60, 1, ["Flutter-app", "menu, Firebase, lobby"]) + box(250, 50, 150, 60, 5, ["Unity + Vuforia", "AR-bom, modules"]) + box(494, 6, 140, 50, 2, ["Firestore", "scores, kamers"]) + box(494, 112, 140, 50, 3, ["Firebase Auth", "login"]) +
+  arrow(156, 70, 250, 70, "sendToUnity") + arrow(250, 92, 156, 92, "SendToFlutter") + arrow(400, 66, 494, 32, "REST (token)") + arrow(156, 56, 494, 28) + arrow(100, 110, 494, 137),
+  "Flutter en Unity sturen JSON-berichten naar elkaar. Unity schrijft de poging naar Firestore met een token van Flutter.");
+
+D.grafiekje = svg(640, 130,
+  box(6, 34, 110, 52, 1, ["feature/*", "PR + CI"]) + box(160, 34, 110, 52, 2, ["develop", "env: dev"]) + box(314, 34, 110, 52, 5, ["test", "env: test"]) + box(468, 34, 110, 52, 4, ["main", "env: prod"]) +
+  arrow(116, 60, 160, 60, "PR") + arrow(270, 60, 314, 60, "PR") + arrow(424, 60, 468, 60, "PR") + txt(320, 112, "Gemergde PR: image, migraties, deploy API (Render) en Angular (Cloudflare Pages)"),
+  "");
+
 export function diagramFor(file, heading) {
   const f = file.toLowerCase(), h = heading.toLowerCase();
   if (f.includes("architecture")) {
@@ -128,5 +146,8 @@ export function diagramFor(file, heading) {
   if (f.includes("kwetsbaarheden") && h.includes("sql injection")) return D.sqli;
   if (f.includes("challenge 1") && h.startsWith("mvvm")) return D.mvvm;
   if (f.includes("chatbot") && h.startsWith("microsoft agent")) return D.agent;
+  if (f.includes("scoutsuitleen") && h.startsWith("architectuur")) return D.scouts;
+  if (f.includes("defuse") && h.startsWith("architectuur")) return D.defuse;
+  if (f.includes("grafiekje") && h.startsWith("ci/cd")) return D.grafiekje;
   return "";
 }
