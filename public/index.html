@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>Samenvattingen</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/style.css" />
+  <!-- Tailwind (zonder preflight) enkel voor oude samenvattingen in "JS object"-formaat die Tailwind-klassen gebruiken -->
+  <script>window.tailwind = { config: { corePlugins: { preflight: false } } };</script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+  <script>document.documentElement.dataset.theme = localStorage.getItem('sv_theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');</script>
+</head>
+<body>
+  <!-- Login -->
+  <section id="login" class="login hidden">
+    <form id="loginForm" class="login-card">
+      <div class="logo">📚</div>
+      <h1>Samenvattingen</h1>
+      <p class="muted">Log in om je samenvattingen te bekijken.</p>
+      <input id="loginPw" type="password" placeholder="Wachtwoord" autocomplete="current-password" required />
+      <button class="btn primary" type="submit">Inloggen</button>
+      <p id="loginErr" class="error"></p>
+    </form>
+  </section>
+
+  <!-- App -->
+  <div id="app" class="app hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="brand"><span>📚</span> Samenvattingen</div>
+      <div class="search-wrap">
+        <input id="search" type="search" placeholder="Zoeken…  ( / )" autocomplete="off" />
+      </div>
+      <div class="filters">
+        <button id="fltAll" class="chip active" type="button">Alles</button>
+        <button id="fltFav" class="chip" type="button">★ Favorieten</button>
+        <button id="fltTodo" class="chip" type="button">Nog te doen</button>
+      </div>
+      <nav id="tree" class="tree" aria-label="Samenvattingen"></nav>
+      <div class="side-actions">
+        <button id="btnNew" class="btn primary" type="button">＋ Nieuwe samenvatting</button>
+        <div class="row">
+          <button id="btnImport" class="btn" type="button" title="Haal samenvattingen uit je oude GitHub Gists">Importeer Gists</button>
+          <button id="btnTheme" class="btn icon" type="button" title="Thema wisselen">🌓</button>
+          <button id="btnLogout" class="btn icon" type="button" title="Uitloggen">⎋</button>
+        </div>
+      </div>
+    </aside>
+    <div id="scrim" class="scrim"></div>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="btnMenu" class="btn icon menu-btn" type="button" aria-label="Menu">☰</button>
+        <div id="crumb" class="crumb">Overzicht</div>
+        <div id="status" class="status" role="status"></div>
+      </header>
+
+      <!-- Home -->
+      <section id="viewHome" class="view">
+        <div class="hero">
+          <h2>Welkom terug 👋</h2>
+          <p class="muted" id="homeSub"></p>
+        </div>
+        <div id="stats" class="stats"></div>
+        <h3 class="section-title">Vakken</h3>
+        <div id="courseGrid" class="course-grid"></div>
+        <h3 class="section-title">Recent</h3>
+        <div id="recentGrid" class="card-grid"></div>
+        <h3 id="favTitle" class="section-title">Favorieten</h3>
+        <div id="favGrid" class="card-grid"></div>
+      </section>
+
+      <!-- Lezer -->
+      <section id="viewReader" class="view hidden">
+        <div class="reader-head">
+          <div>
+            <div id="rCourse" class="badge"></div>
+            <h1 id="rTitle"></h1>
+            <div id="rMeta" class="muted small"></div>
+          </div>
+          <div class="reader-actions">
+            <button id="rFav" class="btn icon" type="button" title="Favoriet">☆</button>
+            <select id="rStatus" title="Voortgang">
+              <option value="todo">Nog te doen</option>
+              <option value="bezig">Bezig</option>
+              <option value="klaar">Klaar</option>
+            </select>
+            <button id="rEdit" class="btn" type="button">Bewerken</button>
+            <button id="rExport" class="btn" type="button" title="Download als .md">⬇</button>
+            <button id="rPrint" class="btn" type="button" title="Afdrukken">🖨</button>
+            <button id="rDelete" class="btn danger" type="button">Verwijderen</button>
+          </div>
+        </div>
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="read" type="button">Lezen</button>
+          <button class="tab" data-tab="quiz" type="button">Quiz</button>
+          <button class="tab" data-tab="cards" type="button">Flashcards</button>
+          <button class="tab" data-tab="tutor" type="button">AI-tutor</button>
+        </div>
+
+        <div id="tabRead" class="tabpane">
+          <div class="read-layout">
+            <article id="doc" class="doc"></article>
+            <aside class="toc-wrap">
+              <div class="toc-box">
+                <input id="inSearch" type="search" placeholder="Zoek in tekst…" />
+                <div id="matchInfo" class="muted small"></div>
+                <div class="toc-title">Inhoud</div>
+                <nav id="toc" class="toc"></nav>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <div id="tabQuiz" class="tabpane hidden">
+          <div id="quizConfig" class="panel"></div>
+          <div id="quizScore" class="scoreboard hidden"></div>
+          <div id="quizOut" class="quiz-list"></div>
+        </div>
+
+        <div id="tabCards" class="tabpane hidden">
+          <div id="cardsWrap" class="panel"></div>
+        </div>
+
+        <div id="tabTutor" class="tabpane hidden">
+          <div class="panel chat">
+            <div id="chatLog" class="chat-log"><div class="msg bot">Stel een vraag over deze samenvatting. De tutor gebruikt de tekst als context.</div></div>
+            <form id="chatForm" class="chat-form">
+              <input id="chatIn" type="text" placeholder="Vraag iets over deze samenvatting…" autocomplete="off" />
+              <button class="btn primary" type="submit">Stuur</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Editor -->
+      <section id="viewEdit" class="view hidden">
+        <h2 id="eHeading">Nieuwe samenvatting</h2>
+        <div class="form-grid">
+          <label>Titel<input id="eTitle" type="text" placeholder="Bv. Hoofdstuk 3 – Netwerken" /></label>
+          <label>Vak<input id="eCourse" type="text" list="courseList" placeholder="Bv. Networking" /></label>
+          <datalist id="courseList"></datalist>
+          <label>Formaat
+            <select id="eFormat">
+              <option value="markdown">Markdown</option>
+              <option value="text">Platte tekst</option>
+              <option value="json">JSON (title, category, summary / examPool)</option>
+              <option value="javascript">JS-object (met HTML)</option>
+            </select>
+          </label>
+        </div>
+        <div class="editor-grid">
+          <div>
+            <div class="row between"><strong>Inhoud</strong><span id="eWords" class="muted small"></span></div>
+            <textarea id="eContent" spellcheck="false" placeholder="Plak hier je samenvatting…"></textarea>
+          </div>
+          <div>
+            <div class="row between"><strong>Voorbeeld</strong><button id="ePrompt" class="btn small-btn" type="button" title="Kopieer een prompt voor een AI-chatbot">Kopieer AI-prompt</button></div>
+            <div id="ePreview" class="doc preview"></div>
+          </div>
+        </div>
+        <div class="row gap">
+          <button id="eSave" class="btn primary" type="button">Opslaan</button>
+          <button id="eCancel" class="btn" type="button">Annuleren</button>
+          <span id="eMsg" class="muted small"></span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Gist-import -->
+  <dialog id="importDlg">
+    <form method="dialog" class="dlg">
+      <h3>Importeer uit GitHub Gists</h3>
+      <p class="muted">Eenmalig: haalt je oude samenvattingen (gists met <code>[Samenvattingen]</code>) over naar deze site. Je token blijft enkel in je browser tijdens de import, wordt niet bewaard en je gists blijven staan.</p>
+      <input id="importToken" type="password" placeholder="GitHub token met gist-scope (ghp_…)" autocomplete="off" />
+      <p class="muted small"><a target="_blank" rel="noopener noreferrer" href="https://github.com/settings/tokens/new?scopes=gist&description=Samenvattingen%20import">Token aanmaken</a></p>
+      <div id="importLog" class="muted small"></div>
+      <div class="row gap">
+        <button id="importGo" class="btn primary" type="button">Start import</button>
+        <button id="seedGo" class="btn" type="button" title="Laadt de vaste samenvattingen uit de repo (map seed/)">Laad samenvattingen uit repo</button>
+        <button class="btn" value="close">Sluiten</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/app.js"></script>
+</body>
+</html>
