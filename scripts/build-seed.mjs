@@ -3,6 +3,7 @@
 import { readdirSync, readFileSync, writeFileSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { renderRich } from "./render.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const seedDir = join(root, "seed");
@@ -43,7 +44,7 @@ for (const dir of readdirSync(seedDir).sort()) {
     if (!f.endsWith(".md")) continue;
     const { meta, body } = parse(readFileSync(join(full, f), "utf8"));
     if (!meta.title) throw new Error(`${dir}/${f}: titel ontbreekt`);
-    items.push({ title: meta.title, course: meta.course || dir, format: "markdown", content: body });
+    items.push({ title: meta.title, course: meta.course || dir, format: "markdown", content: renderRich(body, meta.title) });
   }
 }
 

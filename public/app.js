@@ -89,6 +89,7 @@ function groupByCourse(list) {
   for (const m of list) { const k = m.course || NO_COURSE; if (!map.has(k)) map.set(k, []); map.get(k).push(m); }
   return [...map.entries()].sort((a, b) => (a[0] === NO_COURSE) - (b[0] === NO_COURSE) || a[0].localeCompare(b[0], 'nl'));
 }
+const shortTitle = (m) => { const c = (m.course || '').trim(); let t = m.title; if (c && t.toLowerCase().startsWith(c.toLowerCase())) t = t.slice(c.length).replace(/^\s*[—–-]\s*/, ''); return t || m.title; };
 function renderTree() {
   const tree = $('tree'); tree.textContent = '';
   const list = S.items.filter(matches);
@@ -100,7 +101,10 @@ function renderTree() {
     d.append(el('summary', {}, el('span', { className: 'gname', textContent: course }), el('span', { className: 'count', textContent: items.length })));
     for (const m of items.sort((a, b) => a.title.localeCompare(b.title, 'nl', { numeric: true }))) {
       const b = el('button', { className: 'item' + (S.cur && S.cur.id === m.id ? ' active' : ''), type: 'button', onclick: () => go('#/s/' + m.id) },
-        el('span', { className: 'dot ' + m.status, title: m.status }), el('span', { className: 't', textContent: (m.favorite ? '★ ' : '') + m.title }));
+        el('span', { className: 'dot ' + m.status, title: m.status }), el('span', { className: 't' }, el('span', { className: 'tin', textContent: (m.favorite ? '★ ' : '') + shortTitle(m) })));
+      b.title = m.title;
+      b.onmouseenter = () => { const t = b.querySelector('.t'), n = t.firstChild, d = n.scrollWidth - t.clientWidth; if (d > 0) { t.classList.add('hov'); n.style.transition = `transform ${Math.max(1, d / 45)}s linear .25s`; n.style.transform = `translateX(-${d + 6}px)`; } };
+      b.onmouseleave = () => { const t = b.querySelector('.t'), n = t.firstChild; t.classList.remove('hov'); n.style.transition = 'transform .25s'; n.style.transform = ''; };
       d.append(b);
     }
     tree.append(d);
@@ -137,7 +141,7 @@ document.addEventListener('keydown', (e) => {
 function summaryCard(m) {
   return el('button', { className: 'card', type: 'button', onclick: () => go('#/s/' + m.id) },
     el('span', { className: 'badge', textContent: m.course || NO_COURSE }),
-    el('h4', { textContent: (m.favorite ? '★ ' : '') + m.title }),
+    el('h4', { textContent: (m.favorite ? '★ ' : '') + shortTitle(m), title: m.title }),
     el('div', { className: 'muted', textContent: `${m.words} woorden · ${new Date(m.updated).toLocaleDateString('nl-BE')} · ${m.status === 'klaar' ? '✔ klaar' : m.status === 'bezig' ? 'bezig' : 'nog te doen'}` }));
 }
 function renderHome() {
@@ -191,6 +195,15 @@ function toHtml(rec) {
 }
 function renderInto(container, rec, tocBox) {
   container.innerHTML = toHtml(rec);
+  if (rec.id) {
+    const key = 'sv_known_' + rec.id; let known = []; try { known = JSON.parse(localStorage.getItem(key) || '[]'); } catch {}
+    container.querySelectorAll('details.blk').forEach((d, i) => {
+      const k = d.querySelector('.known'); if (!k) return;
+      const set = (on) => { d.classList.toggle('done', on); k.textContent = on ? '✓ Gekend' : 'Nog leren'; };
+      set(known.includes(i));
+      k.onclick = (e) => { e.preventDefault(); e.stopPropagation(); const on = !d.classList.contains('done'); set(on); known = on ? [...new Set([...known, i])] : known.filter((x) => x !== i); localStorage.setItem(key, JSON.stringify(known)); };
+    });
+  }
   container.querySelectorAll('a[href^="http"]').forEach((a) => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
   if (!tocBox) return;
   tocBox.textContent = '';
@@ -430,7 +443,7 @@ window.addEventListener('beforeunload', (e) => { if (!$('viewEdit').classList.co
 /* ---------- Import uit GitHub Gists (eenmalig) ---------- */
 const MARKER = '[Samenvattingen]';
 const FILES = { 'samenvatting.md': 'markdown', 'samenvatting.txt': 'text', 'samenvatting.json': 'json', 'samenvatting.js': 'javascript' };
-$('btnImport').onclick = () => { $('importLog').textContent = ''; $('importDlg').showModal(); };
+$('btnImport').onclick = () => { $('moreMenu').classList.add('hidden'); $('importLog').textContent = ''; $('importDlg').showModal(); };
 $('importGo').onclick = async () => {
   const token = $('importToken').value.trim(), log = $('importLog'); if (!token) return (log.textContent = 'Vul een token in.');
   const gh = async (path) => { const r = await fetch('https://api.github.com' + path, { headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' } }); if (!r.ok) throw new Error('GitHub: ' + r.status + ' ' + (r.status === 401 ? '(token ongeldig)' : '')); return r.json(); };
@@ -457,7 +470,10 @@ $('importGo').onclick = async () => {
 };
 
 /* ---------- Vaste samenvattingen uit de repo (seed/) ---------- */
+$('btnMore').onclick = (e) => { e.stopPropagation(); $('moreMenu').classList.toggle('hidden'); };
+document.addEventListener('click', (e) => { if (!e.target.closest('#moreMenu')) $('moreMenu').classList.add('hidden'); });
 $('btnSeed').onclick = async () => {
+  $('moreMenu').classList.add('hidden');
   const st = $('status'), b = $('btnSeed'); b.disabled = true; st.textContent = 'Samenvattingen laden…';
   try {
     const r = await api('seed', { method: 'POST', body: {} });

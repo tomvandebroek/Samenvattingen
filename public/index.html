@@ -44,10 +44,13 @@
       <div class="side-actions">
         <button id="btnNew" class="btn primary" type="button">＋ Nieuwe samenvatting</button>
         <div class="row">
-          <button id="btnSeed" class="btn" type="button" title="Laadt of ververst de vaste samenvattingen die in de repo staan (map seed/)">Laad vaste samenvattingen</button>
-          <button id="btnImport" class="btn" type="button" title="Haal samenvattingen uit je oude GitHub Gists">Importeer Gists</button>
+          <button id="btnMore" class="btn icon" type="button" title="Meer opties" aria-haspopup="true">⋯ Meer</button>
           <button id="btnTheme" class="btn icon" type="button" title="Thema wisselen">🌓</button>
           <button id="btnLogout" class="btn icon" type="button" title="Uitloggen">⎋</button>
+        </div>
+        <div id="moreMenu" class="more hidden" role="menu">
+          <button id="btnSeed" class="btn" type="button" role="menuitem" title="Haalt de nieuwste vaste samenvattingen op en zet ze bij het juiste vak">⬇ Nieuwe samenvattingen ophalen</button>
+          <button id="btnImport" class="btn" type="button" role="menuitem" title="Haal samenvattingen uit je oude GitHub Gists">Oude gists importeren</button>
         </div>
       </div>
     </aside>
