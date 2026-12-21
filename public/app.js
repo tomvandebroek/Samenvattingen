@@ -457,14 +457,14 @@ $('importGo').onclick = async () => {
 };
 
 /* ---------- Vaste samenvattingen uit de repo (seed/) ---------- */
-$('seedGo').onclick = async () => {
-  const log = $('importLog'); $('seedGo').disabled = true; log.textContent = 'Laden…';
+$('btnSeed').onclick = async () => {
+  const st = $('status'), b = $('btnSeed'); b.disabled = true; st.textContent = 'Samenvattingen laden…';
   try {
     const r = await api('seed', { method: 'POST', body: {} });
-    log.textContent = `Klaar: ${r.added} toegevoegd, ${r.updated} bijgewerkt, ${r.same} ongewijzigd, ${r.retagged} kregen een vak.`;
+    st.textContent = `Klaar: ${r.added} toegevoegd, ${r.updated} bijgewerkt, ${r.same} ongewijzigd, ${r.retagged} kregen een vak.`;
     await loadItems(); renderHome();
-  } catch (e) { log.textContent = 'Mislukt: ' + e.message; }
-  $('seedGo').disabled = false;
+  } catch (e) { st.textContent = 'Mislukt: ' + e.message; }
+  b.disabled = false;
 };
 
 boot();
