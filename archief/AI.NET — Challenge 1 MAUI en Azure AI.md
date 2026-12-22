@@ -4,7 +4,7 @@ course: AI.NET
 ---
 # AI.NET — Challenge 1: .NET MAUI-app met Azure AI (mondeling 6/1)
 
-**Examen:** je legt jouw app uit tegenover de **Extra Requirements**. Elke challenge telt voor 50%. Haal je minder dan 8/20 op één challenge, dan is je totaal maximaal 9/20. Zorg dat je je eigen code (SplitSnap) kan uitleggen en tonen waar elk requirement zit.
+**Examen:** je legt jouw app uit tegenover de **Extra Requirements**. Elke challenge telt voor 50%. Haal je minder dan 8/20 op één challenge, dan is je totaal maximaal 9/20. Zorg dat je kan tonen waar elk requirement in je code zit.
 
 ## De Extra Requirements (check je app hier tegen)
 1. **.NET MAUI + MVVM Community Toolkit**. De **code-behind blijft leeg.**

@@ -39,6 +39,10 @@ Uitleg in eenvoudige taal, met voorbeelden. Bij het examen moet je dit **in eige
 - **Responsstrategieën**: **eerst de stakeholders beschermen**, niet de reputatie. Geef **instructing information** (hoe beschermen mensen zich) en **adjusting information** (wat gebeurde er, wat doen we, wat is nog onzeker), met empathie. Reputatiestrategieën: **Deny** (ontkennen, aanvallen, zondebok), **Diminish** (excuus, rechtvaardiging), **Rebuild** (compensatie, verontschuldiging). De reactie moet bij de reputatiebedreiging passen, een mismatch maakt het erger.
 - **Stealing thunder**: zelf slecht nieuws bekendmaken **voor** anderen het doen (gaat over *wanneer* communiceren). Werkt via geloofwaardigheid en minder nieuwswaarde, maar geen garantie.
 - **Persuasion knowledge**: stakeholders kunnen stealing thunder als PR-truc zien en dan sceptisch worden (backfire).
+- **Waarom werkt stealing thunder?** (5 verklaringen uit de guide): **commodity theory** (nieuws dat al bekend is, is minder waardevol), **disconfirmation of expectations** (niemand verwacht dat een bedrijf zelf slecht nieuws vertelt, dus meer geloofwaardig), **change of meaning** (de info wordt anders geïnterpreteerd als jij ze brengt), **framing** (jij bepaalt de invalshoek) en **counterargument formation** (mensen bedenken zelf tegenargumenten en worden minder overtuigd door de slechte pers achteraf).
+- **Voorbeeld stealing thunder**: een softwarebedrijf ontdekt een lek en maakt het zelf bekend **voor** journalisten erover schrijven. **Voorbeeld backfire**: klanten denken "ze vertellen het enkel omdat de pers het toch ging publiceren".
+- **Voorbeeld attributie**: een supermarkt wordt gehackt (koelsystemen). Eerst sympathie (slachtoffer). Blijkt dat het management beveiligingswaarschuwingen negeerde, dan wordt dat boosheid. De hack zelf is niet veranderd, enkel de **perceived responsibility**.
+- **Voorbeeld SCCT intensifying factors**: een cloudprovider heeft een onbedoelde storing (Accidental). Maar er waren al eerdere storingen en slechte communicatie, dus de bedreiging voor de reputatie is groter en een **meer begripvolle, herstellende reactie** is nodig.
 
 ## Formeel en academisch schrijven
 **Professionele e-mail:**
@@ -58,6 +62,33 @@ Uitleg in eenvoudige taal, met voorbeelden. Bij het examen moet je dit **in eige
 - **Argument development (Toulmin)**: **claim**, **grounds** (bewijs), **warrant** (redenering), **backing**, **qualifier**, **rebuttal**. **Summary vs critical analysis** (kritisch beoordelen, niet enkel samenvatten).
 - **Conclusion & implications**: synthese van wat de resultaten samen betekenen, met beperkingen, en logische aanbevelingen.
 - **APA 7**: in-text (narratief of tussen haakjes, bij quotes ook paginanummer) en een **referentielijst** van de effectief geciteerde bronnen.
+
+## Schrijven: extra details en voorbeelden uit de guide
+**E-mail:**
+- **Aanhef**: past bij de relatie. Eerste contact met een externe klant: "Dear Ms Johnson". Gekende zakelijke relatie: "Dear Emily". Interne communicatie: "Hi Emily". Formeel betekent niet de **meest** formele aanhef, maar de **gepaste**.
+- **Professionele toon**: respectvol, zelfzeker, objectief. Empathie en warmte mogen, zeker bij feedback en crisis. Slecht: "Je hebt dit nog altijd niet opgelost, wat duurt zo lang?" Beter: "Het probleem is nog niet opgelost en raakt de planning. Kan je een update geven?"
+- **Beknoptheid**: zo weinig woorden als redelijk, zonder duidelijkheid of beleefdheid te verliezen. Slecht: "I am writing this email to inform you of the fact that we have made the decision to postpone…". Beter: "We have decided to postpone the scheduled migration."
+- **Beleefdheid** (Brown & Levinson): zwak "Send me the report today." Beter: "Could you please send me the report by 16:00? We need it for tomorrow's meeting. Thank you." Te veel omwegen maken het doel onduidelijk, en cultuur speelt mee.
+- **Subject line vs purpose statement vs call to action**: onderwerpregel = het onderwerp (zwak "Important question", sterk "Action required by Friday: Azure migration approval"). Purpose statement = **waarom** ik schrijf. Call to action = **wat** de lezer moet doen (wie, wat, wanneer). Niet elke informatieve mail heeft een CTA nodig.
+- **Actief vs passief**: "Our security team resolved the vulnerability" (duidelijk wie) vs "The vulnerability was resolved" (nadruk op de gebeurtenis). Passief is ok als de dader onbekend of onbelangrijk is, maar kan verantwoordelijkheid verbergen, vooral in crisiscommunicatie.
+- **Opmaak**: onderwerp opsplitsen met koppen (bv. Current status, Affected services, Required actions). Niet overdrijven met hoofdletters of vet.
+- **Spelling/grammatica**: ook ethos (geloofwaardigheid). Spellingcontrole en AI helpen, maar vervangen menselijke controle niet. Controleer in technische mails ook versienummers, datums en commando's.
+- **Tijdig antwoorden**: niet meteen oplossen, wel ontvangst bevestigen en een verwachte tijd geven ("We provide an initial update by 15:00 today").
+- **Tact**: "Your mistake caused the outage" wordt "Our initial investigation indicates the configuration change contributed to the outage. Let's review the sequence together." Feiten en gedrag, geen beschuldiging of speculatie, en denk na of een privégesprek beter is.
+
+**Academisch schrijven:**
+- **Thesis statement** is de centrale positie van de tekst, een **research question** is wat je wil onderzoeken. Zwak: "Cloud computing has advantages and disadvantages." Sterk: "For SMEs with fluctuating workloads, cloud infrastructure can offer more flexibility than on-premises, provided cost management and security controls are implemented."
+- **Literature review**: vergelijk studies (nauwkeurigheid, false positives, datasets), zoek **patronen, tegenstrijdigheden en lacunes** (bv. veel studies in labo, weinig in echte bedrijfsnetwerken).
+- **Research question vs hypothesis**: vraag "Hoe beïnvloedt geautomatiseerde securitytesting het aantal gevonden kwetsbaarheden?" Hypothese: "Teams met automated testing in CI/CD vinden meer kwetsbaarheden dan teams met enkel manuele tests." Exploratief of kwalitatief onderzoek heeft niet altijd een hypothese nodig.
+- **Academische toon**: niet "AI is obviously way better", wel "The findings suggest that AI-based detection may outperform manual methods under the tested conditions." Academisch betekent **niet** per se moeilijke woorden, enkel passief of nooit "ik".
+- **Bronnen evalueren**: relevantie, geloofwaardigheid, actualiteit, methodologie en bias. Een citatie maakt een bewering niet automatisch waar, de bron moet de bewering **echt ondersteunen**. Liever onafhankelijk onderzoek dan marketing van een leverancier.
+- **Plagiaat** is meer dan kopiëren: ook onvoldoende parafraseren, figuren of data zonder bron, werk van iemand anders indienen. Academic integrity omvat ook **fabricatie** (verzonnen referenties), gemanipuleerde data, niet-toegelaten samenwerking en niet-gemeld AI-gebruik.
+- **Coherence vs cohesion**: coherence = de ideeën vormen een logisch geheel (volgorde, consistente termen). Cohesion = taalmiddelen die zinnen verbinden (transition words). Een transition moet de **echte logische relatie** tonen (additie, tegenstelling, gevolg), niet enkel een linkwoord zijn.
+- **Data**: tabel voor exacte waarden (kosten, responstijden), lijngrafiek voor trends (responstijd bij meer gebruikers). Nummer, titel, labels, eenheden en bron, en leg uit in de tekst wat je ziet. Misleidende schalen en selectieve data vervormen conclusies.
+- **Toulmin-voorbeeld**: claim = "Automated security testing moet in CI/CD." Grounds = tests tonen vroegere detectie. Warrant = vroeger vinden betekent oplossen voor deployment. Rebuttal = false positives. Qualifier = het **vult** manuele tests aan, het vervangt ze niet.
+- **Summary vs critical analysis**: samenvatting = "het model haalde 98% nauwkeurigheid". Kritisch = "veelbelovend, maar enkel op een gecontroleerde dataset, zonder externe validatie of info over false positives, dus niet zomaar generaliseerbaar." Kritisch betekent ook sterktes erkennen.
+- **Conclusie en implicaties**: geef een antwoord op de onderzoeksvraag, niet enkel herhalen. Vermeld **beperkingen** (bv. korte testperiode) en trek geen conclusies die verder gaan dan het bewijs. Aanbevelingen volgen logisch uit de resultaten.
+- **APA-voorbeeld**: narratief "Coombs (2007) emphasizes…" en tussen haakjes "(Coombs, 2007)". Beide verwijzen naar dezelfde regel in de referentielijst. Bij een letterlijk citaat komt er een paginanummer bij. De lijst bevat enkel bronnen die je **effectief citeert**.
 
 ## Evaluatie van het vak
 50% mondeling examen, 35% voorbereiding en les via flipped classroom, 15% opdrachten en participatie. Herkansing: enkel het mondeling examen.
