@@ -265,3 +265,10 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 #planDlg label { display: grid; gap: 4px; font-size: .85rem; font-weight: 600; margin-bottom: 10px; } #planDlg textarea { width: 100%; }
 .flash { animation: flash 2.4s ease; } @keyframes flash { 0%, 60% { background: var(--brand-soft); box-shadow: 0 0 0 6px var(--brand-soft); } 100% { background: transparent; box-shadow: none; } }
 @media (max-width: 700px) { .plan-days { grid-template-columns: 1fr; } .pi { flex-wrap: wrap; } .pi-acts { max-width: none; } }
+
+/* Gekend-knop in oudere samenvattingen */
+.doc .known-old { float: right; margin-left: 10px; font-size: .75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: var(--panel); cursor: pointer; }
+.doc .known-old:hover { border-color: var(--ok); }
+.doc .done .known-old, .doc h2.done .known-old, .doc h3.done .known-old { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+.doc div.done { opacity: .78; } .doc h2.done, .doc h3.done { opacity: .78; }
+@media print { .doc .known-old { display: none; } }

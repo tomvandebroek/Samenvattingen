@@ -196,6 +196,14 @@ function toHtml(rec) {
 }
 function renderInto(container, rec, tocBox) {
   container.innerHTML = toHtml(rec);
+  // Opnieuw getekende diagrammen voor oudere SMD-samenvattingen (zie diagrams-old.js)
+  const dk = /Software Modeling/.test(rec.title || '') ? (/DIAGRAMMEN/.test(rec.title) ? 'smd-diagrammen' : /PRAKTIJK/.test(rec.title) ? 'smd-praktijk' : /THEORIE/.test(rec.title) ? 'smd-theorie' : '') : '';
+  if (dk && window.SV_DIAGRAMS && window.SV_DIAGRAMS[dk]) {
+    container.querySelectorAll('svg').forEach((old, i) => {
+      const n = window.SV_DIAGRAMS[dk][i]; if (!n) return;
+      const t = document.createElement('div'); t.innerHTML = n; old.replaceWith(t.firstElementChild);
+    });
+  }
   if (rec.id) {
     const key = 'sv_known_' + rec.id; let known = []; try { known = JSON.parse(localStorage.getItem(key) || '[]'); } catch {}
     container.querySelectorAll('details.blk').forEach((d, i) => {
@@ -205,14 +213,29 @@ function renderInto(container, rec, tocBox) {
       k.onclick = (e) => { e.preventDefault(); e.stopPropagation(); const on = !d.classList.contains('done'); set(on); known = on ? [...new Set([...known, i])] : known.filter((x) => x !== i); localStorage.setItem(key, JSON.stringify(known)); };
     });
   }
+  if (rec.id && !container.querySelector('details.blk')) {
+    // Oudere samenvattingen (eigen HTML): ook een "Nog leren / Gekend"-knop per onderdeel
+    const key2 = 'sv_known2_' + rec.id; let kn = []; try { kn = JSON.parse(localStorage.getItem(key2) || '[]'); } catch {}
+    const cardOf = (h) => (h.tagName === 'H3' ? h.closest('div[class*="rounded"]') : null);
+    let hs = [...container.querySelectorAll('h3')].filter((h) => cardOf(h));
+    if (hs.length < 3) hs = [...container.querySelectorAll('h2')];
+    hs.forEach((h, i) => {
+      const unit = cardOf(h) || h;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'known known-old';
+      const set = (on) => { unit.classList.toggle('done', on); b.textContent = on ? '✓ Gekend' : 'Nog leren'; };
+      set(kn.includes(i));
+      b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); const on = !unit.classList.contains('done'); set(on); kn = on ? [...new Set([...kn, i])] : kn.filter((x) => x !== i); localStorage.setItem(key2, JSON.stringify(kn)); };
+      h.appendChild(b);
+    });
+  }
   container.querySelectorAll('a[href^="http"]').forEach((a) => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
   if (!tocBox) return;
   tocBox.textContent = '';
   const used = new Set();
   container.querySelectorAll('h1, h2, h3').forEach((h, i) => {
-    let id = (h.textContent || 'sectie').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sectie-' + i;
+    let id = ([...h.childNodes].filter((n) => !(n.classList && n.classList.contains('known'))).map((n) => n.textContent).join('') || 'sectie').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sectie-' + i;
     while (used.has(id)) id += '-x'; used.add(id); h.id = id;
-    tocBox.append(el('a', { href: '#', className: h.tagName === 'H3' ? 'l3' : '', textContent: h.textContent, onclick: (e) => { e.preventDefault(); h.scrollIntoView({ behavior: 'smooth' }); } }));
+    tocBox.append(el('a', { href: '#', className: h.tagName === 'H3' ? 'l3' : '', textContent: [...h.childNodes].filter((n) => !(n.classList && n.classList.contains('known'))).map((n) => n.textContent).join('').trim(), onclick: (e) => { e.preventDefault(); h.scrollIntoView({ behavior: 'smooth' }); } }));
   });
   if (!tocBox.children.length) tocBox.append(el('span', { className: 'muted small', textContent: 'Geen koppen.' }));
 }
