@@ -238,3 +238,30 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 .doc .ent .k { font-size: .7rem; padding: 0 5px; border-radius: 5px; color: #fff; background: var(--muted); }
 .doc .ent .k.pk { background: #d97706; } .doc .ent .k.fk { background: #4f46e5; } .doc .ent .k.ak { background: #059669; }
 .doc .ent em { font-style: normal; font-size: .68rem; color: var(--muted); }
+
+/* ---------- Planning ---------- */
+.plan-link { padding: 0 14px 10px; } .plan-link .btn { width: 100%; text-align: left; }
+.plan-total { margin: 4px 0 14px; } .plan-nav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.plan-pills { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; } .plan-pills .chip { padding: 6px 12px; }
+.plan-opts { margin-bottom: 14px; align-items: center; flex-wrap: wrap; }
+.small-btn { padding: 4px 10px; font-size: .8rem; }
+.plan-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+.plan-day { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
+.plan-day.today { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand-soft); }
+.plan-day.off { opacity: .65; background: repeating-linear-gradient(45deg, var(--panel), var(--panel) 10px, var(--code) 10px, var(--code) 20px); }
+.plan-day.examday { border-color: var(--bad); }
+.pd-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; } .pd-head h3 { margin: 0; font-size: 1.05rem; flex: 1; }
+.badge.exam { background: var(--bad-soft); color: var(--bad); }
+.pd-busy { background: var(--bad-soft); color: var(--bad); border-radius: 8px; padding: 4px 10px; font-size: .82rem; margin-bottom: 8px; }
+.pi { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 10px; border-left: 4px solid var(--brand); background: var(--bg); margin-bottom: 8px; }
+.pi.done { opacity: .55; } .pi.done .pi-text { text-decoration: line-through; }
+.pi.exam { background: var(--bad-soft); border-left-color: var(--bad); font-weight: 700; } .pi.urgent { background: var(--bad-soft); border-left-color: var(--warn); }
+.pi-chk { width: 18px; height: 18px; margin-top: 3px; flex: none; accent-color: var(--ok); } .pi-ex { flex: none; }
+.pi-main { flex: 1; min-width: 0; } .pi-top { display: flex; gap: 8px; align-items: center; font-size: .78rem; color: var(--muted); }
+.pi-course { font-weight: 700; } .pi-text { font-size: .93rem; line-height: 1.4; }
+.pi-acts { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; max-width: 130px; }
+.c-SMD { border-left-color: #7c3aed; } .c-APP { border-left-color: #e11d48; } .c-MAR { border-left-color: #0891b2; } .c-AI { border-left-color: #059669; } .c-SE { border-left-color: #d97706; } .c-CS { border-left-color: #db2777; } .c-ALG { border-left-color: #64748b; }
+#planDlg { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); color: var(--text); padding: 20px; width: min(520px, 94vw); }
+#planDlg label { display: grid; gap: 4px; font-size: .85rem; font-weight: 600; margin-bottom: 10px; } #planDlg textarea { width: 100%; }
+.flash { animation: flash 2.4s ease; } @keyframes flash { 0%, 60% { background: var(--brand-soft); box-shadow: 0 0 0 6px var(--brand-soft); } 100% { background: transparent; box-shadow: none; } }
+@media (max-width: 700px) { .plan-days { grid-template-columns: 1fr; } .pi { flex-wrap: wrap; } .pi-acts { max-width: none; } }

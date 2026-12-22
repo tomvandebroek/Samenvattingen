@@ -66,13 +66,14 @@ window.addEventListener('hashchange', route);
 async function route() {
   const [, kind, id] = location.hash.split('/');
   closeMenu();
+  if (kind === 'plan') return showPlan();
   if (kind === 's' && id) return openSummary(id);
   if (kind === 'new') return openEditor(null);
   if (kind === 'edit' && id) return openEditor(id);
   showView('Home'); renderHome();
 }
 function showView(name) {
-  for (const v of ['Home', 'Reader', 'Edit']) $('view' + v).classList.toggle('hidden', v !== name);
+  for (const v of ['Home', 'Reader', 'Edit', 'Plan']) $('view' + v).classList.toggle('hidden', v !== name);
   $('crumb').textContent = name === 'Home' ? 'Overzicht' : name === 'Edit' ? 'Bewerken' : '';
   window.scrollTo(0, 0);
 }
@@ -230,7 +231,7 @@ async function openSummary(id) {
   syncReaderControls();
   renderInto($('doc'), S.cur, $('toc'));
   $('inSearch').value = ''; $('matchInfo').textContent = '';
-  setTab('read'); renderTree();
+  setTab('read'); renderTree(); if (typeof applyAnchor === 'function') applyAnchor();
 }
 function syncReaderControls() {
   $('rFav').textContent = S.cur.favorite ? '★' : '☆';

@@ -240,6 +240,16 @@ export default async (req) => {
 
   const s = store();
   try {
+    if (path === "plan") {
+      if (method === "GET") return json({ plan: await s.get("plan", { type: "json" }) });
+      if (method === "PUT") {
+        const body = await req.json().catch(() => ({}));
+        if (!Array.isArray(body.items) || body.items.length > 1000) return fail("Ongeldige planning.", 400);
+        const items = body.items.map((i) => ({ id: String(i.id || "").slice(0, 40), d: String(i.d || "").slice(0, 10), t: String(i.t || "").slice(0, 5), e: String(i.e || "").slice(0, 5), c: String(i.c || "ALG").slice(0, 8), x: String(i.x || "").slice(0, 500), l: i.l && typeof i.l === "object" ? { id: i.l.id ? String(i.l.id).slice(0, 80) : undefined, c: String(i.l.c || "").slice(0, 80), k: String(i.l.k || "").slice(0, 120), h: String(i.l.h || "").slice(0, 200) } : null, done: !!i.done, exam: !!i.exam, urgent: !!i.urgent }));
+        await s.setJSON("plan", { items, updated: new Date().toISOString() });
+        return json({ ok: true });
+      }
+    }
     if (parts[0] === "summaries") {
       if (parts.length === 1 && method === "GET") {
         const idx = await readIndex(s);

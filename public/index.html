@@ -32,6 +32,7 @@
   <div id="app" class="app hidden">
     <aside id="sidebar" class="sidebar">
       <div class="brand"><span>📚</span> Samenvattingen</div>
+      <div class="plan-link"><button id="btnPlan" class="btn" type="button">📅 Studieplanning</button></div>
       <div class="search-wrap">
         <input id="search" type="search" placeholder="Zoeken…  ( / )" autocomplete="off" />
       </div>
@@ -77,6 +78,9 @@
         <h3 id="favTitle" class="section-title">Favorieten</h3>
         <div id="favGrid" class="card-grid"></div>
       </section>
+
+      <!-- Planning -->
+      <section id="viewPlan" class="view hidden"><div id="planBox"></div></section>
 
       <!-- Lezer -->
       <section id="viewReader" class="view hidden">
@@ -176,6 +180,8 @@
     </main>
   </div>
 
+  <dialog id="planDlg"><form id="planForm" class="dlg" method="dialog" onsubmit="return false"></form></dialog>
+
   <!-- Gist-import -->
   <dialog id="importDlg">
     <form method="dialog" class="dlg">
@@ -192,5 +198,6 @@
   </dialog>
 
   <script src="/app.js"></script>
+  <script src="/planner.js"></script>
 </body>
 </html>
