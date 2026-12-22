@@ -1,0 +1,10 @@
+
+/* Tooltip bij nummerbolletjes in diagrammen */
+.bdg { cursor: pointer; outline: none; }
+.bdg circle { transition: stroke .12s, stroke-width .12s; }
+.bdg:hover circle:not([fill="transparent"]), .bdg:focus circle:not([fill="transparent"]), .bdg.on circle:not([fill="transparent"]) { stroke: #4f46e5; stroke-width: 3; }
+.doc li.hl-li, li.hl-li { background: #fff7ed; box-shadow: 0 0 0 2px #fdba74; border-radius: 8px; transition: background .12s; }
+.sv-tip { position: fixed; z-index: 9999; max-width: min(420px, calc(100vw - 16px)); display: flex; gap: 10px; align-items: flex-start; background: #fff; color: #1e293b; border: 2px solid #f97316; border-radius: 12px; padding: 10px 12px; font-size: 14px; line-height: 1.45; box-shadow: 0 10px 30px rgba(15,23,42,.25); pointer-events: none; }
+.sv-tip[hidden] { display: none; }
+.sv-tip .n { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #f97316; color: #fff; font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+@media print { .sv-tip { display: none !important; } }
