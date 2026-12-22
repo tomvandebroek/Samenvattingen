@@ -204,6 +204,7 @@ function renderInto(container, rec, tocBox) {
       const t = document.createElement('div'); t.innerHTML = n; old.replaceWith(t.firstElementChild);
     });
   }
+  try { if (rec.format === 'javascript' && window.svUpgradeOld) window.svUpgradeOld(container, rec); } catch (e) { console.warn('upgrade', e); }
   if (rec.id) {
     const key = 'sv_known_' + rec.id; let known = []; try { known = JSON.parse(localStorage.getItem(key) || '[]'); } catch {}
     container.querySelectorAll('details.blk').forEach((d, i) => {
@@ -508,3 +509,17 @@ $('btnSeed').onclick = async () => {
 };
 
 boot();
+
+/* ---------- Zoom (A- / A+) ---------- */
+(function () {
+  const get = () => Math.min(1.8, Math.max(0.7, parseFloat(localStorage.getItem('sv_zoom') || '1') || 1));
+  const apply = () => { const z = String(get()); const d = document.getElementById('doc'); if (d && d.style.zoom !== z) d.style.zoom = z; const l = document.getElementById('zLabel'); const t = Math.round(get() * 100) + '%'; if (l && l.textContent !== t) l.textContent = t; };
+  const set = (v) => { localStorage.setItem('sv_zoom', String(Math.round(v * 10) / 10)); apply(); };
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('#zIn, #zOut, #zLabel');
+    if (!b) return;
+    if (b.id === 'zIn') set(get() + 0.1); else if (b.id === 'zOut') set(get() - 0.1); else set(1);
+  });
+  new MutationObserver(apply).observe(document.body, { childList: true, subtree: true });
+  apply();
+})();
