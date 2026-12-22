@@ -91,6 +91,28 @@ function groupByCourse(list) {
   return [...map.entries()].sort((a, b) => (a[0] === NO_COURSE) - (b[0] === NO_COURSE) || a[0].localeCompare(b[0], 'nl'));
 }
 const shortTitle = (m) => { const c = (m.course || '').trim(); let t = m.title; if (c && t.toLowerCase().startsWith(c.toLowerCase())) t = t.slice(c.length).replace(/^\s*[—–-]\s*/, ''); return t || m.title; };
+// Subcategorieen per vak (afgeleid uit titel; enkel bij vakken met genoeg items)
+function svSubOf(course, m) {
+  const t = m.title.toLowerCase();
+  if (/software modeling/i.test(course)) {
+    if (/examenverloop/.test(t)) return 'Algemeen';
+    if (/praktijk|diagrammen|examenaanpak|erd-oefeningen|uml-oefeningen/.test(t)) return 'Praktijk';
+    return 'Theorie';
+  }
+  if (/mijn project|project/.test(t)) return 'Project';
+  if (/oefen|examen|exam|quiz|horloge|cheat|spiek|pool/.test(t)) return 'Oefenen en examen';
+  if (/praktijk/.test(t)) return 'Praktijk';
+  if (/theorie/.test(t)) return 'Theorie';
+  return 'Algemeen';
+}
+function svSubGroups(course, items) {
+  if (items.length < 5) return null;
+  const map = new Map();
+  for (const m of items) { const k = svSubOf(course, m); if (!map.has(k)) map.set(k, []); map.get(k).push(m); }
+  if (map.size < 2) return null;
+  const order = ['Algemeen', 'Theorie', 'Praktijk', 'Project', 'Oefenen en examen'];
+  return [...map.entries()].sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
+}
 function renderTree() {
   const tree = $('tree'); tree.textContent = '';
   const list = S.items.filter(matches);
@@ -100,13 +122,27 @@ function renderTree() {
     const hasActive = items.some((m) => S.cur && m.id === S.cur.id);
     const d = el('details', { className: 'group', open: openAll || hasActive || items.length <= 4 });
     d.append(el('summary', {}, el('span', { className: 'gname', textContent: course }), el('span', { className: 'count', textContent: items.length })));
-    for (const m of items.sort((a, b) => a.title.localeCompare(b.title, 'nl', { numeric: true }))) {
+    const mkItem = (m) => {
       const b = el('button', { className: 'item' + (S.cur && S.cur.id === m.id ? ' active' : ''), type: 'button', onclick: () => go('#/s/' + m.id) },
         el('span', { className: 'dot ' + m.status, title: m.status }), el('span', { className: 't' }, el('span', { className: 'tin', textContent: (m.favorite ? '★ ' : '') + shortTitle(m) })));
       b.title = m.title;
       b.onmouseenter = () => { const t = b.querySelector('.t'), n = t.firstChild, d = n.scrollWidth - t.clientWidth; if (d > 0) { t.classList.add('hov'); n.style.transition = `transform ${Math.max(1, d / 45)}s linear .25s`; n.style.transform = `translateX(-${d + 6}px)`; } };
       b.onmouseleave = () => { const t = b.querySelector('.t'), n = t.firstChild; t.classList.remove('hov'); n.style.transition = 'transform .25s'; n.style.transform = ''; };
-      d.append(b);
+      return b;
+    };
+    const sorted = items.sort((a, b) => a.title.localeCompare(b.title, 'nl', { numeric: true }));
+    const subs = svSubGroups(course, sorted);
+    if (!subs) sorted.forEach((m) => d.append(mkItem(m)));
+    else {
+      let opened; try { opened = JSON.parse(localStorage.getItem('sv_subopen') || '{}'); } catch { opened = {}; }
+      for (const [sub, its] of subs) {
+        const key = course + '|' + sub, act = its.some((m) => S.cur && m.id === S.cur.id);
+        const sd = el('details', { className: 'subgroup', open: openAll || act || opened[key] === 1 });
+        sd.append(el('summary', {}, el('span', { className: 'gname', textContent: sub }), el('span', { className: 'count', textContent: its.length })));
+        sd.addEventListener('toggle', () => { let o; try { o = JSON.parse(localStorage.getItem('sv_subopen') || '{}'); } catch { o = {}; } if (sd.open) o[key] = 1; else delete o[key]; localStorage.setItem('sv_subopen', JSON.stringify(o)); });
+        its.forEach((m) => sd.append(mkItem(m)));
+        d.append(sd);
+      }
     }
     tree.append(d);
   }
