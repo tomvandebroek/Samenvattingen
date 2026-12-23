@@ -1,0 +1,253 @@
+---
+title: Application Security — Simpel uitgelegd (start hier)
+course: Application Security
+---
+# Application Security — simpel uitgelegd
+
+**Dit is de makkelijke versie.** Eerst deze samenvatting lezen en de mini-quizzen maken. De andere AppSec-samenvattingen zijn de **verdieping** (meer technische details, filters omzeilen, extra tools). Alles hier komt uit dezelfde cursus.
+
+**Examen:** 70% Canvas-quiz over de theorie en 30% de pentest (ShopMore). De exacte vorm staat niet op Canvas. Leer daarom vooral: **wat is het, hoe herken je het, hoe voorkom je het.**
+
+## Zo leer je dit
+Bij elke kwetsbaarheid stel je jezelf **3 vragen**:
+1. **Wat is het?** (in één zin)
+2. **Hoe zie je het?** (wat typt of doet de aanvaller?)
+3. **Hoe voorkom je het?** (wat doet de developer?)
+
+- **Kort gezegd:** bijna elke aanval komt neer op hetzelfde. De app **vertrouwt te veel** op wat een gebruiker stuurt, of laat de gebruiker te veel doen.
+- **Eselsbrug:** *invoer is nooit te vertrouwen.* Alles wat van buiten komt (formulier, URL, cookie, header, bestand) moet **gecontroleerd** worden.
+
+## 1. SQL Injection (SQLi)
+- **Kort gezegd:** de aanvaller typt **SQL-code** in een invoerveld. De database voert die code uit alsof ze van de developer komt.
+- **Voorbeeld:** de app maakt deze query: `... WHERE category = '` + jouw invoer + `' AND released = 1`.
+  - Je typt `Gifts'--`. Het `--` maakt de rest **commentaar**. De check `released = 1` valt weg, dus je ziet ook producten die niet vrijgegeven zijn.
+  - Je typt `' OR 1=1--`. `1=1` is altijd waar, dus je krijgt **alle** producten.
+  - Bij een login typ je als gebruikersnaam `administrator'--`. De wachtwoordcheck wordt commentaar en je bent binnen.
+- **Drie proeven om SQLi te zoeken:** een enkele quote `'` (komt er een fout?), een altijd-ware en altijd-valse voorwaarde (`OR 1=1` tegenover `OR 1=2`), en een **tijdsvertraging** (de database laat het antwoord seconden wachten).
+- **Let op:** een databasefout alleen is **geen bewijs** van SQLi. Het bewijst enkel dat je invoer de database bereikt (dat is information disclosure). Je moet aantonen dat de query **verandert**.
+- **Tip:** voorkom het met **prepared statements** (parameterized queries). De query staat vast, de invoer wordt apart doorgegeven als data. Daarnaast: een databaseaccount met zo weinig mogelijk rechten (least privilege).
+
+### De drie soorten (makkelijk onthouden)
+- **In-band:** je ziet het resultaat meteen op de pagina. **UNION** is een in-band aanval: je plakt een tweede query aan de eerste.
+- **Blind:** je ziet niets, je leest het antwoord uit het **gedrag** van de pagina. **Boolean-based** = pagina reageert anders bij waar of onwaar. **Time-based** = database slaapt (`SLEEP`) als je vraag klopt.
+- **Out-of-band:** de data gaat via een **ander kanaal** (DNS of HTTP naar de aanvaller).
+
+### UNION in 3 stappen
+- **Regel:** beide queries moeten **evenveel kolommen** hebben met **bij elkaar passende types**.
+- **Stap 1:** tel de kolommen: `UNION SELECT NULL, NULL...` tot de fout weg is, of `ORDER BY 1, 2, 3...` tot er een fout komt.
+- **Stap 2:** zoek een kolom die **tekst** toont (probeer een string op elke plek).
+- **Stap 3:** lees de data uit, bv. `UNION SELECT NULL, username || ':' || password FROM users`.
+
+**Test jezelf**
+- **Welke input geeft alle producten?** `' OR 1=1--`, want 1=1 is altijd waar.
+- **Je UNION geeft een fout over het aantal kolommen. Wat doe je?** NULL-kolommen toevoegen of weglaten tot het lukt.
+- **De pagina toont niets en reageert gelijk op `AND 1=1` en `AND 1=2`. Is ze veilig?** Nee. Probeer conditionele fouten of een tijdsvertraging.
+- **Wat is de beste bescherming?** Prepared statements.
+- **Kan je een tabelnaam als parameter meegeven?** Nee, een parameter werkt enkel voor data. Voor structuur gebruik je een allow-list.
+
+## 2. Command Injection
+- **Kort gezegd:** de aanvaller laat de server **besturingssysteemcommando's** uitvoeren via een invoerveld.
+- **Voorbeeld:** een site laat je een host "pingen". Je typt `127.0.0.1; whoami`. De server voert na de ping ook `whoami` uit.
+- **Herkennen:** probeer shell-tekens: `&`, `|`, `;`, `>`.
+- **Blind:** de output komt niet terug. Gebruik een vertragend commando (`ping -c 10 127.0.0.1`), schrijf de output naar een bestand op de webserver, of stuur het **out-of-band** (`nslookup`).
+- **Tip:** roep nooit een shell op met gebruikersinvoer. Gebruik veilige functies van de programmeertaal en een **whitelist** van toegelaten waarden.
+
+**Test jezelf**
+- **Wat is het gevolg?** De aanvaller kan de hele server overnemen.
+- **Hoe test je blind command injection?** Met een vertragend commando, een bestand of een out-of-band oproep.
+
+## 3. Directory (Path) Traversal
+- **Kort gezegd:** de aanvaller leest **bestanden die hij niet mag zien** door omhoog te klimmen in de mappen.
+- **Voorbeeld:** `image?file=photo.png` wordt `image?file=../../../etc/passwd`. Elke `../` is één map omhoog.
+- **Als de site `../` blokkeert:**
+  - Genest: `....//` wordt na het filter `../`.
+  - URL-encoding: `%2e%2e%2f` of dubbel `%252e%252e%252f`.
+  - Beginnen met de verwachte map: `/var/www/images/../../../etc/passwd`.
+  - Null byte: `../../../etc/passwd%00.png`.
+- **Tip:** valideer het pad, gebruik een **allow-list** van bestanden en geef de webserver zo weinig leesrechten mogelijk.
+
+**Test jezelf**
+- **Wat betekent `../`?** Eén map omhoog.
+- **Wat is `%2e%2e%2f`?** `../` in URL-encoding.
+
+## 4. Information Disclosure
+- **Kort gezegd:** de site **lekt gevoelige info** zonder dat het de bedoeling is.
+- **Voorbeelden:**
+  - Foutmeldingen met tabel- en kolomnamen.
+  - `robots.txt` of directory listing die mappen verraadt.
+  - Back-upbestanden met broncode.
+  - API-sleutels of wachtwoorden **hardcoded** in code.
+  - "Username not found" tegenover "Invalid password": zo kan je zien welke gebruikers bestaan.
+- **Impact:** GDPR-boetes, gestolen ideeën, reputatieschade en een startpunt voor andere aanvallen.
+- **Herkennen:** **fuzzing** (onverwachte invoer sturen), scanners en manueel zoeken. Kijk **overal**, info kan op elke plek lekken.
+- **Tip:** toon algemene foutmeldingen, zet geen secrets in code en schakel directory listing uit.
+
+**Test jezelf**
+- **Is een uitgebreide databasefout al SQLi?** Nee, het is information disclosure.
+
+## 5. Authentication (inloggen)
+- **Kort gezegd:** **authenticatie** = wie ben jij? **Autorisatie** = wat mag jij? Niet verwarren.
+- **Drie factoren:** **kennis** (wachtwoord), **bezit** (gsm, token), **inherentie** (vingerafdruk). Meerdere factoren samen = **MFA**.
+- **Broken authentication** = de inlog kan **omzeild** worden of is niet beschermd tegen brute force.
+- **Typische fouten:**
+  - **Brute force niet afgeremd:** geen rate limiting of CAPTCHA. Een lockout kan zelf een DoS zijn.
+  - **Username enumeration:** andere melding, andere statuscode, andere lengte of een andere **tijd** voor een geldige gebruiker.
+  - **MFA zwak:** geen limiet op pogingen, voorspelbare codes, de browser beslist of 2FA nodig is.
+  - **"Blijf ingelogd":** een voorspelbare cookie (bv. enkel base64 of een zwakke hash).
+  - **Wachtwoord resetten:** voorspelbare of nooit vervallende tokens, of een link die uit de **Host-header** komt (Host header poisoning).
+- **Tip:** rate limiting, goede foutmeldingen (altijd dezelfde), sterke MFA, onvoorspelbare tokens die vervallen.
+
+**Test jezelf**
+- **Wat is het verschil tussen authenticatie en autorisatie?** Wie ben je tegenover wat mag je.
+- **Wat is username enumeration?** Uit verschillen in antwoord afleiden welke gebruikersnamen bestaan.
+
+## 6. Access Control (rechten)
+- **Kort gezegd:** de app controleert niet goed **wat jij mag doen**.
+- **Twee soorten:**
+  - **Verticaal:** een gewone gebruiker doet iets van een **admin**. Voorbeeld: je opent `/admin` en het werkt. Oorzaak: de rol zit in een veld of cookie die jij kan aanpassen (`?admin=true`).
+  - **Horizontaal:** je ziet de gegevens van **een andere gebruiker**. Voorbeeld: `myaccount?id=123` wijzig je in `id=456`. Dit heet een **IDOR** (Insecure Direct Object Reference).
+- **Context-dependent:** het hangt van de stap af. Je mag je winkelmandje niet meer wijzigen na de betaling.
+- **Tip:** **deny by default** (alles weigeren tenzij het publiek is), de controle altijd **op de server**, één mechanisme voor de hele app.
+
+**Test jezelf**
+- **Wat is een IDOR?** Een id in de URL aanpassen om data van iemand anders te zien.
+- **Verticaal of horizontaal: een leerling opent de lerarenpagina?** Verticaal.
+
+## 7. Cross-Site Scripting (XSS)
+- **Kort gezegd:** de aanvaller laat **JavaScript** draaien in de browser van een **ander**.
+- **Wat wil hij?** Je cookies (sessie, dus je account), je toetsaanslagen, acties in jouw naam.
+- **Twee soorten:**
+  - **Reflected:** het script zit in de **link** en komt meteen terug in de pagina. Niet opgeslagen. Het slachtoffer moet op de link klikken. Voorbeeld: `?p=<script>alert('XSS')</script>`.
+  - **Stored:** het script wordt **opgeslagen** (database) en bij **elke bezoeker** uitgevoerd. Voorbeeld: een reactie onder een blogpost.
+- **Test:** `<script>alert('XSS')</script>` bij elke ingang. Zijn filters actief? Probeer andere tags: `<img onmouseover=...>` of genest `<<scrscript>`.
+- **Tip:** **output encoding** (tekens als `<` onschadelijk maken), een **Content Security Policy (CSP)** en **HttpOnly-cookies** (JavaScript kan ze niet lezen).
+
+**Test jezelf**
+- **Reflected of stored: een reactie in een gastenboek?** Stored.
+- **Waarom helpt HttpOnly?** Het script kan de sessiecookie niet lezen.
+
+## 8. File Upload
+- **Kort gezegd:** de site laat een **gevaarlijk bestand** uploaden, bv. een `.php`-bestand.
+- **Web shell:** een script op de server dat commando's uitvoert, bv. `<?php echo system($_GET['command']); ?>`. Wie het bestand kan openen, bestuurt de server.
+- **Fouten van de site:** geen controle op de extensie en blind vertrouwen op de **Content-Type**-header (die kan de aanvaller zelf aanpassen).
+- **Tip:** extensies **én** inhoud controleren met een **allow-list**, bestanden **buiten de webroot** bewaren met een willekeurige naam, en geen uitvoerrechten in de uploadmap.
+
+**Test jezelf**
+- **Wat is een web shell?** Een geüpload script waarmee je commando's op de server uitvoert.
+
+## 9. SSRF (Server-Side Request Forgery)
+- **Kort gezegd:** de aanvaller laat de **server zelf** een request doen naar een plek waar hij niet bij kan.
+- **Voorbeeld:** een site haalt een afbeelding op via een URL. Je geeft `http://localhost/admin`. De server haalt `/admin` op en toont het, want het request komt **van binnen**.
+- **Bekende doelen:** `http://127.0.0.1/admin`, `file:///etc/passwd`, `http://169.254.169.254` (metadata van cloudservers).
+- **Als de site 127.0.0.1 blokkeert:** probeer `127.1`, `2130706433` (het IP als getal), een eigen domein dat naar 127.0.0.1 wijst, of een **open redirect** op een toegelaten domein.
+- **Als de site enkel bepaalde hosts toelaat:** `https://expected-host@evil-host` of `https://evil-host#expected-host`.
+- **Blind SSRF:** het antwoord komt niet terug. Gebruik OAST (out-of-band testen).
+- **Tip:** een **allow-list** van toegelaten bestemmingen en geen toegang tot interne systemen.
+
+**Test jezelf**
+- **Waarom werkt `localhost/admin` via de server wel?** De server zit al in het interne netwerk en wordt vertrouwd.
+
+## 10. CSRF (Cross-Site Request Forgery)
+- **Kort gezegd:** de aanvaller laat jou, **ingelogd**, ongemerkt een **actie** uitvoeren (e-mail wijzigen, geld overschrijven). Hij **ziet het antwoord niet**.
+- **Zo werkt het:** je bent ingelogd op bank.be. Je bezoekt evil.com. Die pagina stuurt een verborgen formulier naar bank.be. Je **browser stuurt je cookie automatisch mee**, dus de bank voert het uit.
+- **3 voorwaarden:** een **relevante actie**, een sessie die **enkel op een cookie** steunt, en **geen onvoorspelbare parameters** (bv. geen huidig wachtwoord).
+- **Tip:** **anti-CSRF-token** (een willekeurige waarde per request), **SameSite-cookies** en onvoorspelbare parameters (huidig wachtwoord, OTP).
+
+**Test jezelf**
+- **Wat is het verschil met XSS?** XSS draait code in de browser van het slachtoffer. CSRF laat het slachtoffer een request sturen, de aanvaller leest niets.
+
+## 11. Clickjacking
+- **Kort gezegd:** je klikt op iets, maar je klikt in werkelijkheid op iets **onzichtbaars**.
+- **Voorbeeld:** een lokpagina met een knop "Win een prijs". Erover ligt een **onzichtbare iframe** van de bank met de knop "Betaal".
+- **Verschil met CSRF:** de gebruiker laadt de echte pagina en klikt zelf, dus anti-CSRF-tokens helpen **niet**.
+- **Tip:** de header `X-Frame-Options` of `frame-ancestors` in de **CSP** (de pagina mag niet in een frame), plus **framebusting** (script). Combineer ze.
+
+**Test jezelf**
+- **Helpt een anti-CSRF-token tegen clickjacking?** Nee, de gebruiker klikt zelf op de echte pagina.
+
+## Snelle herkenning
+| Als je dit ziet... | ...is het | Bescherming |
+|---|---|---|
+| `' OR 1=1--` in een veld | SQL injection | Prepared statements |
+| `; whoami` in een veld | Command injection | Geen shell met invoer |
+| `../../etc/passwd` | Path traversal | Pad valideren, allow-list |
+| Foutmelding met tabelnamen | Information disclosure | Algemene fouten |
+| `id=123` wordt `id=456` | IDOR (access control) | Server-side controle |
+| `<script>` in een veld | XSS | Output encoding, CSP |
+| `.php` geüpload | File upload / web shell | Allow-list, buiten webroot |
+| Server haalt een URL op | SSRF | Allow-list |
+| Actie via een link van een andere site | CSRF | Anti-CSRF-token, SameSite |
+| Onzichtbare iframe | Clickjacking | X-Frame-Options, CSP |
+
+## SDLC: security in elke fase
+- **SDLC** = Software Development Life Cycle. Het idee: security zit in **elke** fase, niet pas op het einde.
+
+| Fase | Wat doe je? |
+|---|---|
+| **Before development** | Opleiding, security policies, tools kiezen |
+| **Definition en Design** | **Threat modeling** (STRIDE), security requirements (MFA, TLS), **privacy by design** (GDPR, zo weinig mogelijk data) |
+| **Development** | Veilig coderen (prepared statements, geen hardcoded secrets), **SAST**, **SCA**, code reviews |
+| **Deployment** | **DAST**, hardening (geen standaardwachtwoorden), veilige CI/CD |
+| **Maintenance** | Patchen, monitoring en logging, **WAF/RASP**, incident response, bug bounty |
+
+- **Tip:** **SAST** = de **code** lezen (statisch). **DAST** = de **draaiende app** testen (dynamisch). **SCA** = de **bibliotheken van derden** controleren.
+
+## Pentest-methodologie (OWASP WSTG)
+- **Idee:** niet op goed geluk testen, maar een beproefde lijst afwerken.
+- **Passive:** de app gebruiken als gewone gebruiker, requests bekijken, info verzamelen (webserver, database, versies).
+- **Active:** **11 categorieën**: configuratie, identity management, authenticatie, autorisatie, sessiebeheer, input validatie, error handling, zwakke cryptografie, business logic, client-side en API testing.
+
+## Drie begrippen die je moet kunnen uitleggen
+- **Vulnerability** = de zwakke plek (de lage muur van het kasteel).
+- **Threat** = het gevaar (het vijandige leger).
+- **Exploit** = de techniek die de zwakke plek uitbuit (de ladder).
+
+## Toegang op afstand (shells)
+- **Web shell:** een script op de webserver, je gebruikt het via de browser.
+- **Bind shell:** het **doelwit opent een poort** en wacht. De aanvaller **verbindt** ernaartoe.
+- **Reverse shell:** de **aanvaller wacht**, het **doelwit verbindt naar buiten** naar hem.
+- **Waarom reverse?** Firewalls blokkeren meestal **inkomend** verkeer, **uitgaand** is vaak toegelaten.
+
+## CVSS: hoe ernstig?
+- **Kort gezegd:** CVSS geeft de **ernst** (0 tot 10). Het is **geen risico**, want het kijkt niet naar jouw bedrijf.
+- **Drie groepen:** **Baseline** (de kwetsbaarheid zelf), **Temporal** (verandert in de tijd, bv. bestaat er al een exploit) en **Environmental** (jouw eigen omgeving).
+- **Baseline-letters:**
+
+| Letter | Vraag | Waarden |
+|---|---|---|
+| **AV** | Hoe kom je erbij? | Network, Adjacent, Local, Physical |
+| **AC** | Hoe moeilijk? | Low, High |
+| **PR** | Welke rechten heb je nodig? | None, Low, High |
+| **UI** | Moet een gebruiker meewerken? | None, Required |
+| **S** | Raakt het ook andere onderdelen? | Unchanged, Changed |
+| **C / I / A** | Impact op vertrouwelijkheid / integriteit / beschikbaarheid | None, Low, High |
+
+- **Voorbeeld lezen:** `AV:N/AC:H/PR:L/UI:N/S:U/C:L/I:L/A:L` = via het netwerk, moeilijk, lage rechten nodig, geen gebruiker nodig, scope gelijk, lage impact overal.
+- **Let op:** `AV:N` betekent **Network**, niet "High". Dat staat fout in de cursustekst.
+- **Tip:** SQLi heeft meestal **S:C** (Changed), want ook de databaseserver is geraakt.
+- **Rekenen:** niet met de hand, gebruik een **calculator**. De **NVD** (NIST) geeft CVSS-scores, elke kwetsbaarheid heeft een **CVE-nummer**.
+- **OWASP Risk Rating:** **Risk = Likelihood x Impact** (kans maal gevolg).
+
+## Een rapport schrijven
+1. **Executive summary:** voor niet-technische lezers, op het begin.
+2. **List of findings** (op ernst) en **Recommendations**.
+3. **Scoping:** welke assets zijn getest (IP's, URL's, apps).
+4. **Methodology:** hoe je getest hebt.
+5. **Findings.** Elke bevinding heeft: **ernst**, **beschrijving**, **proof of concept / stappen om te reproduceren** (screenshots, requests), **impact** en **aanbeveling**.
+- **Tools:** **Dradis**, **Faraday** en **PwnDoc**.
+- **Waarom rapporteren?** Samen verdedigen, misbruik voorkomen, regels naleven (GDPR) en de security verbeteren.
+- **Tip:** rapporteer **wat je bewezen hebt**, niet wat je veronderstelt.
+
+## Mini-quiz (alles samen)
+- **Welke aanval laat JavaScript draaien in de browser van een ander?** XSS.
+- **Welke aanval laat de ingelogde gebruiker ongemerkt een actie uitvoeren?** CSRF.
+- **Welke bescherming werkt tegen SQLi?** Prepared statements.
+- **Wat is een IDOR?** Een id aanpassen om data van een ander te zien (horizontale privilege escalation).
+- **Wat betekent SAST?** Statisch de code analyseren.
+- **Wat is het verschil tussen een bind en een reverse shell?** Bind: het doelwit luistert. Reverse: de aanvaller luistert, het doelwit verbindt naar buiten.
+- **Is CVSS een risicomaat?** Nee, enkel de ernst.
+- **Welke formule hoort bij OWASP Risk Rating?** Risk = Likelihood x Impact.
+- **Wat hoort in de executive summary?** Een samenvatting voor niet-technische lezers.
+- **Waarom wordt een SSRF-request vertrouwd?** Het komt van de server zelf, dus van binnen het netwerk.
+- **Welke drie voorwaarden heeft CSRF nodig?** Een relevante actie, cookie-gebaseerde sessie en geen onvoorspelbare parameters.
+- **Hoe voorkom je clickjacking?** `X-Frame-Options` of CSP `frame-ancestors`, plus framebusting.
