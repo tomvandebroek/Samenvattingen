@@ -67,13 +67,14 @@ async function route() {
   const [, kind, id] = location.hash.split('/');
   closeMenu();
   if (kind === 'plan') return showPlan();
+  if (kind === 'oefen') return showOef();
   if (kind === 's' && id) return openSummary(id);
   if (kind === 'new') return openEditor(null);
   if (kind === 'edit' && id) return openEditor(id);
   showView('Home'); renderHome();
 }
 function showView(name) {
-  for (const v of ['Home', 'Reader', 'Edit', 'Plan']) $('view' + v).classList.toggle('hidden', v !== name);
+  for (const v of ['Home', 'Reader', 'Edit', 'Plan', 'Oef']) $('view' + v).classList.toggle('hidden', v !== name);
   $('crumb').textContent = name === 'Home' ? 'Overzicht' : name === 'Edit' ? 'Bewerken' : '';
   window.scrollTo(0, 0);
 }
