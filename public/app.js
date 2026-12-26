@@ -67,7 +67,7 @@ async function route() {
   const [, kind, id] = location.hash.split('/');
   closeMenu();
   if (kind === 'plan') return showPlan();
-  if (kind === 'oefen') return showOef();
+  if (kind === 'oefen') { S.cur = null; renderTree(); return showOef(); }
   if (kind === 's' && id) return openSummary(id);
   if (kind === 'new') return openEditor(null);
   if (kind === 'edit' && id) return openEditor(id);
@@ -131,6 +131,11 @@ function renderTree() {
       b.onmouseleave = () => { const t = b.querySelector('.t'), n = t.firstChild; t.classList.remove('hov'); n.style.transition = 'transform .25s'; n.style.transform = ''; };
       return b;
     };
+    if (/software modeling/i.test(course)) {
+      const oef = el('button', { className: 'item oef-item' + (location.hash === '#/oefen' ? ' active' : ''), type: 'button', onclick: () => go('#/oefen') }, el('span', { className: 'dot' }), el('span', { className: 't' }, el('span', { className: 'tin', textContent: '🎯 Diagrammen oefenen' })));
+      oef.title = 'Interactieve oefeningen: use case, ERD, class, sequence en MVC';
+      d.append(oef); if (location.hash === '#/oefen') d.open = true;
+    }
     const sorted = items.sort((a, b) => a.title.localeCompare(b.title, 'nl', { numeric: true }));
     const subs = svSubGroups(course, sorted);
     if (!subs) sorted.forEach((m) => d.append(mkItem(m)));
@@ -157,7 +162,13 @@ for (const [id, f] of [['fltAll', 'all'], ['fltFav', 'fav'], ['fltTodo', 'todo']
   $(id).onclick = () => { S.filter = f; for (const [i, g] of [['fltAll', 'all'], ['fltFav', 'fav'], ['fltTodo', 'todo']]) $(i).classList.toggle('active', g === f); renderTree(); };
 }
 const closeMenu = () => { $('sidebar').classList.remove('open'); $('scrim').classList.remove('open'); };
-$('btnMenu').onclick = () => { $('sidebar').classList.add('open'); $('scrim').classList.add('open'); };
+const wide = () => matchMedia('(min-width: 901px)').matches;
+const applySide = () => $('app').classList.toggle('side-off', localStorage.getItem('sv_side_off') === '1');
+applySide();
+$('btnMenu').onclick = () => {
+  if (wide()) { localStorage.setItem('sv_side_off', localStorage.getItem('sv_side_off') === '1' ? '0' : '1'); applySide(); }
+  else { $('sidebar').classList.add('open'); $('scrim').classList.add('open'); }
+};
 $('scrim').onclick = closeMenu;
 $('btnNew').onclick = () => go('#/new');
 $('btnTheme').onclick = () => {

@@ -68,7 +68,8 @@ select { width: auto; }
 
 .main { padding: 0 28px 60px; min-width: 0; }
 .topbar { display: flex; align-items: center; gap: 12px; padding: 16px 0; position: sticky; top: 0; background: var(--bg); z-index: 5; }
-.menu-btn { display: none; }
+.menu-btn { display: inline-block; }
+@media (min-width: 901px) { .app.side-off { grid-template-columns: 1fr; } .app.side-off .sidebar { display: none; } .app.side-off .main { max-width: none; } }
 .crumb { font-weight: 700; color: var(--muted); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .status { font-size: .85rem; color: var(--muted); } .status.ok { color: var(--ok); } .status.err { color: var(--bad); }
 .view { max-width: 1180px; margin: 0 auto; }

@@ -409,6 +409,4 @@
     const box = document.getElementById('oefBox');
     if (box && !box.dataset.ready) { mount(box); box.dataset.ready = '1'; }
   };
-  const btn = document.getElementById('btnOef');
-  if (btn) btn.onclick = () => { location.hash = '#/oefen'; };
 })();
