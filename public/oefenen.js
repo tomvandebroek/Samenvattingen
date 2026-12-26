@@ -352,8 +352,7 @@
       else if (a === 'all') { st.all = !st.all; if (st.all) markDone(rid); render(); }
       else if (a === 'ans') { st.answer = !st.answer; if (st.answer) { markDone(rid); host.dispatchEvent(new CustomEvent('oef-done', { bubbles: true })); } render(); }
       else if (a === 'fs') {
-        const f = el.querySelector('.oef-fs');
-        if (document.fullscreenElement) document.exitFullscreen(); else if (f && f.requestFullscreen) f.requestFullscreen();
+        if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen();
       }
     });
     document.addEventListener('fullscreenchange', () => { const dg = el.querySelector('#oefDg'); if (dg && st.mode === 'uitleg') setTimeout(() => scrollToCur(dg), 80); });
@@ -402,7 +401,7 @@
   window.OEF.render = (type, sit, upto, all) => RENDER[type](sit, upto, all);
   document.addEventListener('keydown', (e) => {
     if (!ACTIVE || !document.body.contains(ACTIVE.el) || /input|textarea|select/i.test((e.target.tagName || ''))) return;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { if (ACTIVE.el.offsetParent !== null) { e.preventDefault(); ACTIVE.key(e.key); } }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { if (ACTIVE.el.getClientRects().length > 0) { e.preventDefault(); ACTIVE.key(e.key); } }
   });
   window.showOef = function () {
     showView('Oef');

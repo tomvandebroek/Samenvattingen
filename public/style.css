@@ -340,9 +340,11 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 .oef-story .sent.seen { color: var(--muted); } .oef-story .sent.on { background: #fed7aa; color: #111827; } .oef-story .sent.on .nb { background: var(--cur); color: #fff; }
 [data-theme="dark"] .oef-story .sent.on { background: #7c3a10; color: #fff; }
 .oef-why { margin-top: 8px; } .oef-why summary { cursor: pointer; font-weight: 600; } .oef-why ol { line-height: 1.6; }
-.oef-fs:fullscreen { padding: 14px; overflow: auto; height: 100vh; background: var(--bg); }
-.oef-fs:fullscreen .oef-dg { flex: 1; max-height: none; min-height: 0; }
-.oef-fs:fullscreen .oef-story { max-height: 22vh; }
+.oef-stage:fullscreen { padding: 14px; height: 100vh; overflow: auto; background: var(--panel); display: flex; flex-direction: column; }
+.oef-stage:fullscreen .oef-fs { flex: 1; min-height: 0; }
+.oef-stage:fullscreen .oef-dg { flex: 1; max-height: none; min-height: 0; }
+.oef-stage:fullscreen .oef-story { max-height: 22vh; flex: none; }
+.oef-stage:fullscreen .oef-prac .oef-dg { flex: none; }
 .dg { font-family: system-ui, "Segoe UI", sans-serif; }
 .dg .tx { fill: var(--text); } .dg .tx.hl { paint-order: stroke; stroke: var(--panel); stroke-width: 5px; stroke-linejoin: round; } .dg .tx.mu { fill: var(--muted); }
 .dg .ln { fill: none; stroke: var(--text); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; } .dg .ln.ds { stroke-dasharray: 7 5; } .dg .ln.th { stroke-width: 3; } .dg .ln.red { stroke: #dc2626; }
